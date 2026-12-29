@@ -17,6 +17,25 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `INF-2` — CI y seguridad del repositorio
+
+**Autor:** Claude Code · **Estado:** parcial
+
+**Decisiones**
+
+- El CI no usa secretos y solo puede leer. El repositorio es público y cualquiera puede abrir un PR.
+- La revisión de dependencias va en un trabajo aparte: una vulnerabilidad recién publicada pone eso en rojo, no el gate de un PR que no la causó.
+- `pnpm bundle` mide solo lo que baja la primera pantalla. También busca rastros de Supabase en todo lo construido, como segunda barrera del control de capas. El nombre suelto se admite, porque lo va a citar la política de privacidad.
+- Los arreglos de seguridad urgentes chocan con la espera de 14 días. La excepción es manual y con versión exacta: [`OPERACIONES.md`](OPERACIONES.md) §8.
+
+**Desvíos:** el PR de `INF-1` estaba apilado sobre el de documentación y se unió a esa rama cuando ya había pasado a `main`. `INF-1` llega a `main` con este PR. Desde ahora cada PR sale de `main`.
+
+**Tests:** 9 del control del bundle. El workflow todavía no corrió en GitHub.
+
+**Deuda:** faltan los ajustes del repositorio, que hace el autor. Hasta entonces, un PR en rojo se puede unir igual.
+
+---
+
 ## 2026-12-29 · `INF-1` — Monorepo
 
 **Autor:** Claude Code · **Estado:** cerrada

@@ -12,7 +12,7 @@ Tareas en orden, cada una pensada para una sesión de trabajo. Se cierran con `/
 - **✍️** tiene una parte marcada para que la escriba el autor.
 - **Cubre** lista los criterios de las specs que la tarea deja probados.
 - Todas incluyen, sin repetirlo: tests primero, gate en verde y documentos al día.
-- Se toma la primera tarea sin marcar cuyas dependencias estén hechas. Una por rama.
+- Se toma la primera tarea sin marcar cuyas dependencias estén hechas. Una por rama, siempre con base en `main`: un PR apilado puede terminar unido a una rama que ya no llega a `main`.
 
 ## Vista general
 
@@ -103,9 +103,12 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Pasos:** workspaces de pnpm con `minimumReleaseAge: 20160` · TypeScript `strict` y `noUncheckedIndexedAccess` · Biome · Vitest · `pnpm capas` con la regla de [`ARQUITECTURA.md`](ARQUITECTURA.md) §4.
 **Listo cuando:** `pnpm dev` levanta web y API · el gate pasa · un import prohibido puesto a propósito hace fallar `pnpm lint`.
 
-### `[ ] INF-2` · CI y seguridad del repositorio · P0
+### `[~] INF-2` · CI y seguridad del repositorio · P0
+*2026-12-29: workflow, Dependabot y control del bundle listos. Faltan los ajustes del repositorio 👤 y ver el CI correr en GitHub.*
+
 **Depende de:** `INF-1`.
-**Pasos:** gate en cada PR · acciones fijadas por SHA y `permissions: contents: read` · Dependabot con espera de 14 días · `pnpm audit --prod` · control de tamaño del JavaScript · 👤 proteger `main`, y activar escaneo de secretos, bloqueo al subirlos y reporte privado de vulnerabilidades.
+**Pasos:** gate en cada PR · acciones fijadas por SHA y `permissions: contents: read` · Dependabot con espera de 14 días · `pnpm audit --prod` · control de tamaño del JavaScript · 👤 proteger `main` exigiendo «Gate» y «Dependencias», y activar el reporte privado de vulnerabilidades y las actualizaciones de seguridad de Dependabot. El escaneo de secretos y el bloqueo al subirlos ya estaban activos.
+**Orden:** la protección de `main` va después de unir este PR, que es el que trae el workflow.
 **Listo cuando:** un PR con un test roto no se puede unir.
 
 ### `[ ] INF-3` · Migraciones y banco de pruebas · P0

@@ -126,7 +126,7 @@ La cámara se abre desde el selector de archivos, que no necesita ese permiso.
 - [ ] Tests de aislamiento de todos los endpoints con dueño en verde.
 - [ ] `pnpm audit --prod` sin vulnerabilidades altas.
 - [ ] Data API apagada y claves `anon`/`service_role` antiguas deshabilitadas.
-- [ ] El bundle del navegador no contiene `supabase`, `sb_` ni la URL del proyecto. Lo verifica un script.
+- [ ] El bundle del navegador no contiene `supabase`, `sb_` ni la URL del proyecto. Lo verifica `pnpm bundle` en cada PR.
 - [ ] Cabeceras verificadas contra el sitio publicado.
 - [ ] Una foto con GPS subida y descargada no conserva metadatos.
 - [ ] Copia de seguridad restaurada al menos una vez.

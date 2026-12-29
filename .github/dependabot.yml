@@ -1,0 +1,26 @@
+version: 2
+
+# La misma espera de 14 días que minimumReleaseAge en pnpm-workspace.yaml.
+# Los arreglos de seguridad no esperan: ver docs/OPERACIONES.md §8.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    versioning-strategy: increase
+    open-pull-requests-limit: 5
+    groups:
+      menores-y-parches:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      acciones:
+        patterns: ["*"]
