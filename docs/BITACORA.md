@@ -29,7 +29,7 @@ Las secciones vacías se omiten.
 - Mientras llega una búsqueda nueva sigue a la vista la anterior, atenuada. Un esqueleto en cada cambio haría saltar la página.
 - La primera tarjeta va destacada según el total, no según lo cargado: si no, «Ver más» correría todo.
 - «Ver más» lleva el foco a la primera publicación nueva, salvo que la persona ya esté en otro lado.
-- La tira de categorías no tiene imán al desplazarse: con el teclado dejaba cortado el botón elegido.
+- Chrome no corre la tira de categorías si el botón que recibe el foco ya se ve en parte. La corremos nosotros, y solo con teclado: con el dedo, moverla a mitad del toque lo perdería.
 
 **Desvíos**
 
