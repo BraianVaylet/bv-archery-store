@@ -14,6 +14,10 @@ updates:
     groups:
       menores-y-parches:
         update-types: [minor, patch]
+    # Los tipos siguen a la versión de Node que corre la app. La mayor se cambia junto con ella.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

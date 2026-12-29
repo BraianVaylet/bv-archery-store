@@ -17,6 +17,24 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `SH-2` — Celular argentino
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- Sin código de área se rechaza. Completarlo con la provincia puede mandar a los compradores al WhatsApp de otra persona.
+- El 15 se busca según el largo del código de área, no por la primera aparición. No hizo falta una lista de códigos: con 12 dígitos, las posiciones posibles no se confunden entre sí.
+- Se quitan los caracteres invisibles: WhatsApp los agrega al copiar un número desde un contacto.
+
+**Desvíos:** la spec 002 pedía rechazar los teléfonos fijos. En Argentina tienen la misma forma que un celular, así que se aceptan y la spec lo dice.
+
+**Tests:** 33 nuevos, 100 en total.
+
+**Deuda:** un fijo publicado por error deja un botón de WhatsApp que no lleva a nadie. Dependabot ya no propone otra versión mayor de los tipos de Node que la que corre la app.
+
+---
+
 ## 2026-12-29 · `SH-1` — Catálogos, límites y errores
 
 **Autor:** Claude Code · **Estado:** cerrada
