@@ -158,7 +158,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Depende de:** `SH-1`. **Cubre:** FUN-A12, A13.
 **Listo cuando:** `$ 285.000` y `US$ 350` se leen y se escriben sin pérdida · «Ayer» es el ayer de Argentina a las 23:59 y a las 00:01.
 
-### `[ ] SH-4` · Mensajes de WhatsApp y direcciones · P0
+### `[x] SH-4` · Mensajes de WhatsApp y direcciones · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `SH-1`.
 **Listo cuando:** los tres mensajes de las specs 004 y 005 salen literales y bien codificados con comillas, `&`, emojis y saltos de línea · el slug de un título vacío o raro no rompe la ruta.
 
