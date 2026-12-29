@@ -10,6 +10,6 @@ savePrefix: ""
 
 # Lo que usan varios paquetes se fija una sola vez.
 catalog:
-  "@types/node": 24.19.5
+  "@types/node": 26.6.12
   typescript: 7.0.2
   vitest: 5.1.2
