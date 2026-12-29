@@ -1,0 +1,29 @@
+# Dependencias y salidas
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Secretos y datos: el repositorio es público
+.env
+.env.*
+!.env.example
+*.pem
+*.dump
+*.sql.gz
+*.age
+
+# Herramientas
+.cache/
+.media-cache/
+.remember/
+.claude/settings.local.json
+supabase/.temp/
+supabase/.branches/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
