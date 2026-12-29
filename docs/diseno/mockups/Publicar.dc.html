@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vender, paso 1</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+button,input,select,textarea{font-family:inherit}
+a{color:#00718C}a:hover{color:#0F1D24}
+:focus-visible{outline:3px solid #00718C;outline-offset:2px}
+::placeholder{color:#5F727B;opacity:1}
+.rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.foto img{transition:transform .35s ease}a:hover .foto img{transform:scale(1.04)}
+@media (prefers-reduced-motion: reduce){.foto img{transition:none}a:hover .foto img{transform:none}}
+</style>
+</helmet>
+<div style="width: 100%; max-width: 480px; min-height: 100vh; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #0F1D24; font-family:'Red Hat Text','Segoe UI',system-ui,sans-serif; font-size: 16px; line-height: 1.45">
+<header style="position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 60px; padding: 4px 12px; background: #FFFFFF">
+<a href="Main.dc.html" aria-label="Salir sin publicar" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: #FFFFFF; color: #0F1D24; border: 0; cursor: pointer; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<span style="font-size: 16px; font-weight: 600">Vender</span>
+<span style="display: flex; justify-content: flex-end"><span style="font-size: 14px; color: #52656E; padding-right: 8px">1 de 2</span></span>
+</header>
+<main style="display: flex; flex-direction: column; gap: 26px; padding: 10px 20px 32px">
+<h1 style="margin: 0; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 28px; line-height: 1.1; font-weight: 800; letter-spacing: -0.025em">¿Qué vendés?</h1>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><span style="font-size: 15px; font-weight: 600">Fotos</span><span style="font-size: 14px; color: #52656E">3 de 8</span></div><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="position: relative; overflow: hidden; border-radius: 14px; grid-column: span 2; grid-row: span 2; aspect-ratio: 1"><img src="/_blob/033bc6bdf19ea93f25ecddfcb0bf95e6" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 8px; bottom: 8px; padding: 3px 10px; border-radius: 99px; background: #0F1D24; color: #FFFFFF; font-size: 12px; font-weight: 600">Portada</span></div>
+<div style="position: relative; overflow: hidden; border-radius: 14px; aspect-ratio: 1"><img src="/_blob/5cb7a8226c2b7b926c4d709d8f2652bc" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover"></div>
+<div style="position: relative; overflow: hidden; border-radius: 14px; aspect-ratio: 1"><img src="/_blob/79370e7a0a00314b2bfa2a50f3273efa" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover"></div>
+<button type="button" style="grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed #82939B; border-radius: 14px; background: #F3F7F8; color: #0F1D24; font-size: 15px; font-weight: 600; cursor: pointer; min-height: 44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 10.500a3 3 0 1 0 0 6a3 3 0 0 0 0-6"></path></svg>Agregar fotos</button>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="titulo" style="font-size: 15px; font-weight: 600">Título</label>
+<input id="titulo" maxlength="60" value="{{ titulo }}" onChange="{{ setTitulo }}" style="width: 100%; box-sizing: border-box; height: 52px; padding: 0 16px; border: 1px solid #82939B; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F1D24">
+<p style="margin: 0; font-size: 14px; line-height: 1.4; color: #52656E">Qué es, marca y modelo. {{ quedan }}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="descripcion" style="font-size: 15px; font-weight: 600">Descripción</label>
+<textarea id="descripcion" rows="4" placeholder="Cuánto uso tiene, qué incluye y cómo la entregás" style="width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid #82939B; border-radius: 14px; background: #FFFFFF; font-size: 16px; line-height: 1.45; color: #0F1D24; resize: vertical"></textarea>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="precio" style="font-size: 15px; font-weight: 600">Precio</label>
+<div style="position: relative"><span aria-hidden="true" style="position: absolute; left: 16px; top: 14px; font-weight: 600">$</span><input id="precio" inputmode="numeric" value="{{ precio }}" onChange="{{ setPrecio }}" style="width: 100%; box-sizing: border-box; height: 52px; padding: 0 16px; border: 1px solid #82939B; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F1D24; padding-left: 34px; font-weight: 600; font-variant-numeric: tabular-nums"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="telefono" style="font-size: 15px; font-weight: 600">Teléfono</label>
+<input id="telefono" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="Código de área y número" style="width: 100%; box-sizing: border-box; height: 52px; padding: 0 16px; border: 1px solid #82939B; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F1D24">
+<p style="margin: 0; font-size: 14px; line-height: 1.4; color: #52656E">Los compradores te escriben a este número por WhatsApp.</p>
+</div>
+</main>
+<div style="position: sticky; bottom: 0; margin-top: auto; padding: 12px 20px 18px; background: #FFFFFF; border-top: 1px solid #E1E8EB"><a href="PublicarDetalles.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; color: #0F1D24; background: #1FC3E8; border: 0; ">Seguir</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1029}}'>
+const puntos = (v) => String(v).replace(/\B(?=(\d{3})+$)/g, '.');
+class Component extends DCLogic {
+state = { titulo: 'Mira Shibuya Ultima II RC', precio: '285000' };
+renderVals() {
+const s = this.state;
+return { titulo: s.titulo, precio: puntos(s.precio), quedan: 'Te quedan ' + (60 - s.titulo.length) + ' caracteres.',
+setTitulo: (e) => this.setState({ titulo: e.target.value }), setPrecio: (e) => this.setState({ precio: e.target.value.replace(/\D/g, '').slice(0, 9) }), };
+}
+}
+</script>
+</body>
+</html>
