@@ -1,25 +1,11 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { rows, section } from './docs.ts';
-
-const css = readFileSync('packages/web/src/styles/tokens.css', 'utf8');
-const tokens = new Map(
-  [...css.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, name = '', value = '']) => [
-    name,
-    value.trim(),
-  ]),
-);
-
-const token = (name: string) => {
-  const value = tokens.get(name);
-  if (!value) throw new Error(`tokens.css no define ${name}`);
-  return value;
-};
+import { rgb, token, tokenNames, tokensCss } from './tokens.ts';
 
 /** Luminancia relativa de WCAG 2.2. */
 function luminance(hex: string): number {
-  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((start) => {
-    const channel = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
+  const [r = 0, g = 0, b = 0] = rgb(hex).map((value) => {
+    const channel = value / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -40,19 +26,19 @@ describe('docs/DISENO.md §2', () => {
 
   it('los tokens son los documentados', () => {
     expect(documented.length).toBeGreaterThan(25);
-    expect(Object.fromEntries(documented.map(([name]) => [name, tokens.get(name)]))).toEqual(
+    expect(Object.fromEntries(documented.map(([name]) => [name, token(name)]))).toEqual(
       Object.fromEntries(documented),
     );
   });
 
   it('no hay colores sin documentar', () => {
     const names = documented.map(([name]) => name);
-    const colors = [...tokens.keys()].filter((name) => /^--(color|score)-/.test(name));
+    const colors = tokenNames.filter((name) => /^--(color|score)-/.test(name));
     expect(colors.filter((name) => name !== '--color-*' && !names.includes(name))).toEqual([]);
   });
 
   it('la paleta de Tailwind está borrada', () => {
-    expect(css).toMatch(/--color-\*:\s*initial;/);
+    expect(tokensCss).toMatch(/--color-\*:\s*initial;/);
   });
 });
 

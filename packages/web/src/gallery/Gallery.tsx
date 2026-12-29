@@ -1,11 +1,13 @@
-import { CONDITIONS, DISCIPLINES, LIMITS, PROVINCES, textLength } from '@bas/shared';
+import { CONDITIONS, DISCIPLINES, LIMITS, PROVINCES, type Score, textLength } from '@bas/shared';
 import { type ReactNode, useState } from 'react';
 import { Button } from '../components/Button.tsx';
 import { buttonStyle } from '../components/buttonStyle.ts';
 import { ChipGroup, ChipRadios } from '../components/Chip.tsx';
 import { Dialog, initialFocus } from '../components/Dialog.tsx';
+import { Logo, ProgressDiana, Rating } from '../components/Diana.tsx';
 import { Field } from '../components/Field.tsx';
 import { Form } from '../components/Form.tsx';
+import { RatingInput } from '../components/RatingInput.tsx';
 import { EmptyState, ErrorState, LoadingState, Skeleton } from '../components/States.tsx';
 import { ToastProvider, useToast } from '../components/Toast.tsx';
 
@@ -146,6 +148,31 @@ function Dialogs() {
   );
 }
 
+function Dianas() {
+  const [score, setScore] = useState<Score | null>(null);
+  return (
+    <>
+      <div className="flex gap-3">
+        <Logo />
+        <span className="rounded-box bg-text p-3">
+          <Logo />
+        </span>
+        <span className="rounded-box bg-accent p-3">
+          <Logo tone="onAccent" />
+        </span>
+        <Logo tone="mono" />
+      </div>
+      <Rating average={4.9} />
+      <Rating average={null} />
+      <div className="flex items-center gap-4">
+        <ProgressDiana done={3} total={7} />
+        <p>3 de 7 datos</p>
+      </div>
+      <RatingInput label="Puntaje" value={score} onChange={setScore} />
+    </>
+  );
+}
+
 export function Gallery() {
   return (
     <ToastProvider>
@@ -160,6 +187,9 @@ export function Gallery() {
         </Section>
         <Section title="Chips">
           <Chips />
+        </Section>
+        <Section title="Diana">
+          <Dianas />
         </Section>
         <Section title="Diálogo y aviso">
           <Dialogs />

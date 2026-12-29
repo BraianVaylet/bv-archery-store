@@ -187,7 +187,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 `Button`, `Field`, `Chip`, `Dialog`, `Toast` y los tres estados.
 **Listo cuando:** se usan enteros con teclado y axe no encuentra nada.
 
-### `[ ] UI-3` · Diana y logo · P0
+### `[x] UI-3` · Diana y logo · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `UI-1`. **Referencia:** [`DISENO.md`](DISENO.md) §5.
 **Listo cuando:** existen las cuatro variantes · ninguna depende solo del color · están el ícono de la pestaña y el de la pantalla de inicio.
 
