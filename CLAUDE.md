@@ -2,7 +2,7 @@
 
 Plataforma web para comprar y vender equipo de tiro con arco en Argentina. React + Hono + Supabase, monorepo con pnpm. **Este repositorio es público.**
 
-Estado: documentación completa, sin código todavía. La próxima tarea es la primera sin marcar de [`docs/ACTION_PLAN.md`](docs/ACTION_PLAN.md).
+Estado: fase 1 en curso. La próxima tarea es la primera sin marcar de [`docs/ACTION_PLAN.md`](docs/ACTION_PLAN.md).
 
 ## Antes de tocar algo
 
@@ -35,16 +35,19 @@ Correcto > Seguro > Legible > Probado > Accesible > Rápido. Cuando dos chocan, 
 - Vocabulario: ver el glosario en [`docs/FUNCIONAL.md`](docs/FUNCIONAL.md) §10. Una publicación es `listing`, no `post` ni `product`.
 - Límites y catálogos solo en `@bas/shared`. Nada de números sueltos.
 - Nombre de la app solo desde `brand.ts`.
+- Node ejecuta el TypeScript sin compilar: imports con extensión `.ts`, sin `enum` ni `namespace`.
+- Carpeta nueva en `packages/api/src`: primero su regla en `scripts/layers.ts`.
 - Comentarios solo para un porqué que no se ve en el código.
 - Test primero, con el ID del criterio en el nombre: `it('CAL-A5: …')`.
 - Commits: Conventional Commits en español con el ID: `feat(api): BE-6 alta de publicaciones`.
 
 ## Comandos
 
-Existen desde `INF-1`:
+`pnpm test:e2e` llega con `UI-4`.
 
 ```
-pnpm dev          API y web
+pnpm dev          API en 3000 y web en 5173
+pnpm format       corrige formato e imports
 pnpm lint         Biome y capas
 pnpm typecheck
 pnpm test         dominio, base (PGlite), API e interfaz

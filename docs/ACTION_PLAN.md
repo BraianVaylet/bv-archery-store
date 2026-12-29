@@ -95,7 +95,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ## Fase 1 — Fundaciones
 
-### `[ ] INF-1` · Monorepo · P0
+### `[x] INF-1` · Monorepo · P0
+*Cerrada el 2026-12-29. Playwright pasó a `UI-4`, la primera tarea con algo para recorrer.*
+
 **Objetivo:** los tres paquetes compilan, se prueban y se levantan con un comando.
 **Referencia:** [`ARQUITECTURA.md`](ARQUITECTURA.md) §2 y §3, [`TESTING.md`](TESTING.md) §6.
 **Pasos:** workspaces de pnpm con `minimumReleaseAge: 20160` · TypeScript `strict` y `noUncheckedIndexedAccess` · Biome · Vitest · `pnpm capas` con la regla de [`ARQUITECTURA.md`](ARQUITECTURA.md) §4.
@@ -125,6 +127,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 ### `[ ] INF-6` · Contenedor y primer despliegue · P0
 **Depende de:** `INF-2`, `INF-4`, `INF-5`, `UI-1`. 👤 carga las variables en Railway.
 **Pasos:** imagen en etapas, sin root y con base fijada por digest · la API sirve la SPA · control de salud.
+**Cuidado:** Node ejecuta el TypeScript de la API sin compilar, pero no el que está dentro de `node_modules`. La imagen copia `packages/` con sus enlaces; `pnpm deploy` no sirve acá.
 **Listo cuando:** la dirección pública responde, con las cabeceras de §7 verificadas desde afuera.
 
 ### `[ ] INF-7` · Mantener la base despierta · P0
@@ -169,6 +172,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ### `[ ] UI-4` · Navegación y cliente de la API · P0
 **Depende de:** `UI-2`, `UI-3`, `SH-5`. **Cubre:** FUN-A1 a A6, A8, A10, A14.
+**Pasos:** además de lo visible, sumar Playwright con axe y `pnpm test:e2e`, en local y en CI.
 **Listo cuando:** las rutas de la [spec 000](../specs/000-fundaciones/spec.md) existen con contenido provisorio · el destino de vuelta rechaza los casos de [`TESTING.md`](TESTING.md) §4 · a 320 px no hay scroll horizontal.
 
 ---

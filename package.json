@@ -1,0 +1,27 @@
+{
+  "name": "bv-archery-store",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Compra y venta de equipo de tiro con arco en Argentina",
+  "packageManager": "pnpm@11.7.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm --filter @bas/web build",
+    "lint": "biome check --error-on-warnings . && pnpm capas",
+    "format": "biome check --write .",
+    "capas": "node scripts/layers.ts",
+    "typecheck": "pnpm -r typecheck && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

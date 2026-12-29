@@ -82,6 +82,8 @@ e2e/                      Playwright
 scripts/                  moderación, verificación de capas
 ```
 
+La API no se compila: Node ejecuta el TypeScript directamente. Por eso solo se usa sintaxis que se pueda borrar (sin `enum` ni `namespace`) y los imports llevan la extensión `.ts`. Lo controla `erasableSyntaxOnly`.
+
 ## 4. Capas
 
 ```
@@ -92,7 +94,7 @@ web ──► shared ◄── api: routes ──► services ──► reposito
 - `shared` no importa nada del proyecto.
 - `routes` no ve SQL. `services` no ve HTTP. `repositories` no decide reglas de negocio.
 - `infra` se usa a través de interfaces. Los tests las reemplazan por versiones en memoria.
-- Un script (`pnpm capas`) falla en CI si un import rompe estas reglas.
+- Las reglas completas están en `scripts/layers.ts`. `pnpm lint` falla si un import las rompe, y también si aparece en la API una carpeta sin regla.
 
 ## 5. Acceso a la base
 
