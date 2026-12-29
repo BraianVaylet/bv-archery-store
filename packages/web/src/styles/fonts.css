@@ -1,0 +1,27 @@
+/* Solo el subconjunto latino: alcanza para el castellano y son 30 kB por familia. */
+@font-face {
+  font-family: "Red Hat Display";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("@fontsource-variable/red-hat-display/files/red-hat-display-latin-wght-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Red Hat Text";
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("@fontsource-variable/red-hat-text/files/red-hat-text-latin-wght-normal.woff2")
+    format("woff2");
+}
+
+/*
+ * Lo que se ve en los títulos hasta que baja su fuente. Nombrarla evita que Windows elija Arial Black
+ * para el peso 800: es 18 % más ancha y un título de un renglón pasaría a ocupar dos.
+ */
+@font-face {
+  font-family: "Red Hat Display Fallback";
+  font-weight: 700 800;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 97%;
+}

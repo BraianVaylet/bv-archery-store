@@ -11,9 +11,10 @@
   "scripts": {
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm --filter @bas/web build",
-    "lint": "biome check --error-on-warnings . && pnpm capas",
+    "lint": "biome check --error-on-warnings . && pnpm capas && pnpm colores",
     "format": "biome check --write .",
     "capas": "node scripts/layers.ts",
+    "colores": "node scripts/colors.ts",
     "bundle": "node scripts/bundle.ts",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.json",
     "test": "vitest run",

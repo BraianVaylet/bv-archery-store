@@ -56,10 +56,10 @@ function unitOf(path: string): string {
   return rest.includes('/') && folder ? folder : 'api';
 }
 
-const isTest = (path: string) => /\.test\.\w+$/.test(path) || path.includes('/src/test/');
+export const isTest = (path: string) => /\.test\.\w+$/.test(path) || path.includes('/src/test/');
 
 /** Borra los comentarios sin mover los números de línea. */
-const withoutComments = (source: string) =>
+export const withoutComments = (source: string) =>
   source.replace(/^[ \t]*(?:\/\/.*|\/?\*(?:(?!\*\/).)*(?:\*\/)?)/gm, '');
 
 const IMPORTS = [

@@ -13,7 +13,9 @@ Sistema visual, componentes y diferencias con la maqueta. Las 18 pantallas de re
 
 ## 2. Tokens
 
-Viven en `packages/web/src/styles/tokens.css` con nombre por función. Ningún componente usa un color literal: así el tema oscuro será otro juego de valores y no una reescritura.
+Viven en `packages/web/src/styles/tokens.css` con nombre por función. Ningún componente usa un color literal: así el tema oscuro será otro juego de valores y no una reescritura. `pnpm lint` lo verifica con `scripts/colors.ts`, y un test compara estas tablas con el archivo.
+
+La paleta, los radios y los tamaños de Tailwind están borrados: solo existen los de acá.
 
 | Token | Valor | Uso |
 |---|---|---|
@@ -28,48 +30,65 @@ Viven en `packages/web/src/styles/tokens.css` con nombre por función. Ningún c
 | `--color-line` | `#E1E8EB` | Separadores |
 | `--color-ring-empty` | `#A9BBC2` | Anillo de diana sin completar |
 | `--color-surface` | `#FFFFFF` | Fondo |
-| `--color-surface-1`, `-2`, `-3` | `#F3F7F8`, `#EDF3F5`, `#E6EDF0` | Bloques, fondo de foto, esqueletos |
+| `--color-surface-1` | `#F3F7F8` | Bloques |
+| `--color-surface-2` | `#EDF3F5` | Fondo de foto |
+| `--color-surface-3` | `#E6EDF0` | Esqueletos |
 | `--color-danger` | `#A8321F` | Errores y borrar |
-| `--score-1` a `--score-5` | `#BDEBF6` `#7FD9EE` `#1FC3E8` `#00718C` `#0F1D24` | Anillos de calificación |
+| `--score-1` | `#BDEBF6` | Anillo de calificación, el de afuera |
+| `--score-2` | `#7FD9EE` | Anillo de calificación |
+| `--score-3` | `#1FC3E8` | Anillo de calificación |
+| `--score-4` | `#00718C` | Anillo de calificación |
+| `--score-5` | `#0F1D24` | Centro |
 
-| Medida | Valores |
-|---|---|
-| Radios | 14 · 18 (fotos) · 20 · 24 · 999 (botones, chips y campos) |
-| Altos | Botón 52 · chips y controles 44 como mínimo |
-| Anchos | Contenido en celular 480 · escritorio 1280 |
-| Foco | `outline: 3px solid var(--color-link)`, separado 2 px |
+Las medidas que acompañan al texto van en `rem`, para que crezcan con él.
+
+| Medida | Valor | Uso |
+|---|---|---|
+| `--radius-box` | `14px` | Campo de varias líneas, miniatura |
+| `--radius-photo` | `18px` | Fotos |
+| `--radius-card` | `20px` | Tarjetas y bloques |
+| `--radius-dialog` | `24px` | Diálogos |
+| `--radius-pill` | `999px` | Botones, chips y campos de una línea |
+| `--spacing-control` | `2.75rem` | Alto mínimo de chips y controles: 44 |
+| `--spacing-button` | `3.25rem` | Alto mínimo de botones: 52 |
+| `--container-phone` | `30rem` | Ancho del contenido en celular: 480 |
+| `--container-desktop` | `80rem` | Ancho del contenido en escritorio: 1280 |
+
+**Foco:** `outline: 3px solid var(--color-link)`, separado 2 px. Está fuera de las capas de Tailwind, así ninguna clase puede apagarlo.
 
 ## 3. Contraste
 
 Calculado con la fórmula de WCAG 2.2 sobre los valores de arriba.
 
-| Par | Relación | Mínimo | |
-|---|---|---|---|
-| Texto / blanco | 17,19 | 4,5 | Pasa |
-| Secundario / blanco | 6,10 | 4,5 | Pasa |
-| Secundario / superficie 1 | 5,65 | 4,5 | Pasa |
-| Link / blanco | 5,61 | 4,5 | Pasa |
-| Link / seleccionado | 4,91 | 4,5 | Pasa |
-| Texto / cyan | 8,21 | 4,5 | Pasa |
-| Placeholder / blanco | 5,02 | 4,5 | Pasa |
-| Error / blanco | 6,69 | 4,5 | Pasa |
-| Borde de control / blanco | 3,18 | 3 | Pasa |
-| **Blanco / cyan** | **2,09** | 4,5 | **Prohibido** |
-| Anillo vacío / blanco | 1,99 | 3 | No alcanza solo: siempre va con un número o texto al lado |
+| Par | Color | Fondo | Relación | Mínimo | |
+|---|---|---|---|---|---|
+| Texto / blanco | `text` | `surface` | 17,19 | 4,5 | Pasa |
+| Secundario / blanco | `text-muted` | `surface` | 6,10 | 4,5 | Pasa |
+| Secundario / superficie 1 | `text-muted` | `surface-1` | 5,65 | 4,5 | Pasa |
+| Link / blanco | `link` | `surface` | 5,61 | 4,5 | Pasa |
+| Link / seleccionado | `link` | `selected` | 4,91 | 4,5 | Pasa |
+| Texto / cyan | `on-accent` | `accent` | 8,21 | 4,5 | Pasa |
+| Placeholder / blanco | `placeholder` | `surface` | 5,02 | 4,5 | Pasa |
+| Error / blanco | `danger` | `surface` | 6,69 | 4,5 | Pasa |
+| Borde de control / blanco | `border-control` | `surface` | 3,18 | 3 | Pasa |
+| **Blanco / cyan** | `surface` | `accent` | **2,09** | 4,5 | **Prohibido** |
+| Anillo vacío / blanco | `ring-empty` | `surface` | 1,99 | 3 | No alcanza solo: siempre va con un número o texto al lado |
 
 ## 4. Tipografía
 
 - **Red Hat Display** 700 y 800: títulos y precios.
 - **Red Hat Text** 400, 500 y 700: todo lo demás.
-- Servidas por la app, `font-display: swap`, subconjunto latino, con la de títulos precargada.
+- Servidas por la app, `font-display: swap`, subconjunto latino, con la de títulos precargada. Mientras baja se ve Arial, ajustada al mismo ancho.
 
-| Uso | Celular | Escritorio |
-|---|---|---|
-| Título de pantalla | 26–34 | 48–52 |
-| Precio en la publicación | 26 | 34 |
-| Cuerpo y campos | 16 | 16 |
-| Secundario | 14 | 14 |
-| Etiqueta mínima | 12 | 12 |
+| Uso | Token | Celular | Escritorio |
+|---|---|---|---|
+| Título de pantalla | `--text-title` | 26–34 | 48–52 |
+| Precio en la publicación | `--text-price` | 26 | 34 |
+| Cuerpo y campos | `--text-body` | 16 | 16 |
+| Secundario | `--text-secondary` | 14 | 14 |
+| Etiqueta mínima | `--text-label` | 12 | 12 |
+
+Los tamaños van en `rem` y nadie fija el de `html`: la página sigue el tamaño de letra del sistema (`<meta name="text-scale">`).
 
 Los campos no bajan de 16 px: con menos, Safari hace zoom al enfocarlos.
 

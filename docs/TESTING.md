@@ -64,9 +64,9 @@ Del lado de la base, con el rol `app_api`:
 
 | Comando | Qué hace | Desde |
 |---|---|---|
-| `pnpm lint` | Biome y verificación de capas | `INF-1` |
+| `pnpm lint` | Biome, capas y colores literales | `INF-1` |
 | `pnpm typecheck` | TypeScript en los tres paquetes y los scripts | `INF-1` |
 | `pnpm test` | Dominio, base, API e interfaz | `INF-1` |
-| `pnpm bundle` | Tamaño del JavaScript inicial y rastros de Supabase, después de `pnpm build` | `INF-2` |
+| `pnpm bundle` | Después de `pnpm build`: tamaño del JavaScript inicial, rastros de Supabase, `data:` en los estilos y fuentes precargadas de más | `INF-2` |
 | `pnpm test:e2e` | Playwright | `UI-4` |
 | `pnpm test:supabase` | Contra el proyecto de desarrollo. Se niega a correr si la dirección es la de producción | `INF-4` |

@@ -174,7 +174,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Depende de:** `SH-2`, `SH-3`. **Referencia:** [`API.md`](API.md).
 **Listo cuando:** hay un esquema por entrada y salida · los campos desconocidos se rechazan · los caracteres invisibles se quitan · una salida pública no tiene un campo para el celular.
 
-### `[ ] UI-1` · Tokens y fuentes · P0
+### `[x] UI-1` · Tokens y fuentes · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `INF-1`. **Referencia:** [`DISENO.md`](DISENO.md) §2 a §4.
 **Listo cuando:** un test recalcula cada contraste de §3 desde `tokens.css` y falla si baja del mínimo · un color literal en un componente hace fallar el lint.
 
