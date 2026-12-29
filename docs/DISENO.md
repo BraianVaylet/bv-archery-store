@@ -99,7 +99,7 @@ Se ven todos juntos en `/gallery.html` con `pnpm dev`. Esa página no va en el b
 
 | Componente | Notas |
 |---|---|
-| `Button` | Principal (cyan), secundario (borde), texto, peligro. Con estado «en curso» |
+| `Button` | Principal (cyan), secundario (borde), texto, peligro. Con estado «en curso». Con el mouse encima se oscurece: aclararlo rompe el contraste |
 | `Form` | Si falla, lleva el foco al primer campo con error y lo anuncia |
 | `Field` | Etiqueta visible siempre, ayuda, error asociado y caracteres que quedan |
 | `Chip` | Botón con `aria-pressed`: tocar el elegido lo quita. Radio solo si siempre hay uno elegido, como la moneda. Elegido: celeste, borde de 1,5 px y tilde |
@@ -109,7 +109,8 @@ Se ven todos juntos en `/gallery.html` con `pnpm dev`. Esa página no va en el b
 | `PhotoGallery`, `PhotoUploader` | Reordenar con arrastre y con botones «Mover antes» y «Mover después» |
 | `SellerSummary` | Diana, promedio, cantidad, publicaciones y ventas |
 | `Dialog` | `<dialog>` nativo. Foco adentro, Escape cierra, vuelve al origen |
-| `BottomNav`, `TopNav` | 4 destinos. Activo: pastilla cyan de 52×32 y `aria-current` |
+| `BottomNav`, `TopNav` | 4 destinos, con `aria-current`. Barra: pastilla cyan de 52×32 en el activo. Encabezado, desde 768 px: activo celeste y «Vender» como botón |
+| `Page`, `PageTitle` | Título de la pantalla y de la pestaña. Al cambiar de pantalla recibe el foco |
 | `Skeleton`, `EmptyState`, `ErrorState` | Los tres estados que toda pantalla define |
 | `Toast` | Confirmaciones, en una región `role="status"`. Nunca para errores que haya que corregir |
 

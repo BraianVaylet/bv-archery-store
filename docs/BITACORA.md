@@ -17,6 +17,36 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `UI-4` — Navegación y cliente de la API
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- El destino de vuelta se valida después de resolverlo como lo haría el navegador. Comparar el texto deja pasar `/.//otro.com`, que recién al resolver los puntos queda como `//otro.com`.
+- Sin red, TanStack Query deja las consultas en pausa y la pantalla carga para siempre. Se cambió para que fallen y digan «Sin conexión».
+- Sin reintentos callados: el error se ve enseguida, con «Reintentar».
+- Si una consulta responde 401, la sesión se vacía y se pide ingresar. Una acción no lo hace: sacaría a la persona del formulario y perdería lo escrito.
+- Una pantalla que no se pudo bajar ofrece recargar: después de una versión nueva, los archivos de la anterior ya no están.
+- Son dos `<nav>`, barra y encabezado, y siempre hay uno solo visible. Así el orden del teclado sigue al de la vista.
+- Dependencias: `react-router` 8.5.4 y `@tanstack/react-query` 5.108.7, previstas en `ARQUITECTURA.md` §2. De prueba, `@playwright/test` 1.66.0 y `@axe-core/playwright` 4.14.1.
+
+**Desvíos**
+
+- FUN-A10 pide un código en todo error inesperado. Solo lo llevan los de la API: uno del navegador no queda en ningún log, así que el código no serviría para buscarlo.
+- Playwright encontró una falla de `UI-2`: con el mouse encima, «Borrar» y los botones de texto bajaban a contraste 4,2. Ahora se oscurecen.
+
+**Tests:** 64 más, 691 en total, y 58 de punta a punta: las 17 pantallas con axe y a 320 px, en celular y escritorio.
+
+**Deuda**
+
+- El JavaScript inicial quedó en 115 kB de 130. Todo lo que no sea Explorar tiene que cargarse aparte, desde `FE-1`.
+- El estado 404 de FUN-A4 lo pone el servidor, en `BE-8`.
+- «Atrás» se probó con una página larga de mentira; falta con la lista real, en `FE-5`.
+- Safari no está probado; la muesca del iPhone tampoco. Va en `INF-6`.
+
+---
+
 ## 2026-12-29 · `UI-3` — Diana y logo
 
 **Autor:** Claude Code · **Estado:** cerrada

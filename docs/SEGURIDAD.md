@@ -27,7 +27,7 @@ El atacante más probable no es un experto: es alguien que quiere juntar número
 - Cookie `__Host-bas_session`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`. 32 bytes al azar; en la base solo está su SHA-256.
 - La sesión se renueva al ingresar, al verificar y al cambiar la contraseña. Cambiarla cierra todas las demás.
 - Mensajes y tiempos iguales exista o no el correo (CTA-A4, A9, A13).
-- El destino después de ingresar se valida como ruta interna. Nunca una dirección completa, `//` ni `\`.
+- El destino después de ingresar viaja en `?volver=` y se valida como ruta interna, ya resuelto por el navegador. Nunca una dirección completa, `//` ni `\`.
 
 ## 3. Autorización
 

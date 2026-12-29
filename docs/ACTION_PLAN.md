@@ -193,7 +193,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Depende de:** `UI-1`. **Referencia:** [`DISENO.md`](DISENO.md) §5.
 **Listo cuando:** existen las cuatro variantes · ninguna depende solo del color · están el ícono de la pestaña y el de la pantalla de inicio.
 
-### `[ ] UI-4` · Navegación y cliente de la API · P0
+### `[x] UI-4` · Navegación y cliente de la API · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `UI-2`, `UI-3`, `SH-5`. **Cubre:** FUN-A1 a A6, A8, A10, A14.
 **Pasos:** además de lo visible, sumar Playwright con axe y `pnpm test:e2e`, en local y en CI.
 **Listo cuando:** las rutas de la [spec 000](../specs/000-fundaciones/spec.md) existen con contenido provisorio · el destino de vuelta rechaza los casos de [`TESTING.md`](TESTING.md) §4 · a 320 px no hay scroll horizontal.
