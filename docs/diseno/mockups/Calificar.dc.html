@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Calificar al vendedor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+button,input,select,textarea{font-family:inherit}
+a{color:#00718C}a:hover{color:#0F1D24}
+:focus-visible{outline:3px solid #00718C;outline-offset:2px}
+::placeholder{color:#5F727B;opacity:1}
+.rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.foto img{transition:transform .35s ease}a:hover .foto img{transform:scale(1.04)}
+@media (prefers-reduced-motion: reduce){.foto img{transition:none}a:hover .foto img{transform:none}}
+</style>
+</helmet>
+<div style="width: 100%; max-width: 480px; min-height: 100vh; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #0F1D24; font-family:'Red Hat Text','Segoe UI',system-ui,sans-serif; font-size: 16px; line-height: 1.45">
+<header style="position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 60px; padding: 4px 12px; background: #FFFFFF">
+<a href="Vendedor.dc.html" aria-label="Cerrar sin calificar" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: #FFFFFF; color: #0F1D24; border: 0; cursor: pointer; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<span style="font-size: 16px; font-weight: 600">Calificar</span>
+<span style="display: flex; justify-content: flex-end"></span>
+</header>
+<main style="display: flex; flex-direction: column; gap: 24px; padding: 8px 20px 24px">
+<div style="display: flex; flex-direction: column; gap: 6px; text-align: center"><h1 style="margin: 0; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 26px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance">¿Cómo te fue con Martín?</h1><p style="margin: 0; font-size: 15px">Tu compra: Dactilera AAE Elite, talle M</p><p style="margin: 0; font-size: 15px; color: #52656E">Cuanto más al centro, mejor.</p></div>
+<div role="group" aria-label="Tocá la diana para calificar" style="position: relative; width: 272px; height: 272px; margin: 0 auto; flex-shrink: 0">
+<sc-for list="{{ anillos }}" as="a" hint-placeholder-count="5"><button type="button" aria-label="{{ a.ver }}" aria-pressed="{{ a.sel }}" onClick="{{ a.pick }}" style="{{ a.sty }}"></button></sc-for>
+</div>
+<p aria-live="polite" style="margin: 0; text-align: center; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 24px; font-weight: 700">{{ palabra }}</p>
+<div role="group" aria-label="Calificación del 1 al 5" style="display: flex; justify-content: center; gap: 10px"><sc-for list="{{ puntos }}" as="b" hint-placeholder-count="5"><button type="button" aria-label="{{ b.ver }}" aria-pressed="{{ b.sel }}" onClick="{{ b.pick }}" style="{{ b.sty }}">{{ b.v }}</button></sc-for></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="comentario" style="font-size: 15px; font-weight: 600">Contá cómo fue la compra (opcional)</label>
+<textarea id="comentario" rows="3" placeholder="El estado del equipo, la entrega, el trato" style="width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid #82939B; border-radius: 14px; background: #FFFFFF; font-size: 16px; line-height: 1.45; color: #0F1D24; resize: vertical"></textarea>
+</div>
+</main>
+<div style="position: sticky; bottom: 0; margin-top: auto; padding: 12px 20px 18px; background: #FFFFFF; border-top: 1px solid #E1E8EB"><a href="Vendedor.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; color: #0F1D24; background: #1FC3E8; border: 0; ">Calificar</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":849}}'>
+const RAMPA = ["#BDEBF6","#7FD9EE","#1FC3E8","#00718C","#0F1D24"];
+const PALABRAS = ['Mala', 'Regular', 'Bien', 'Muy bien', 'Excelente'];
+const LADO = 272;
+class Component extends DCLogic {
+state = { n: 4 };
+renderVals() {
+const n = this.state.n;
+return { palabra: PALABRAS[n - 1], n,
+anillos: PALABRAS.map((p, i) => { const d = LADO - i * LADO * 0.196; return { ver: (i + 1) + ' de 5, ' + p, sel: i + 1 === n, pick: () => this.setState({ n: i + 1 }),
+sty: 'position: absolute; box-sizing: border-box; padding: 0; cursor: pointer; border-radius: 50%; transition: background-color .18s; width: ' + d + 'px; height: ' + d + 'px; left: ' + (LADO - d) / 2 + 'px; top: ' + (LADO - d) / 2 + 'px; ' + (i < n ? 'border: 2px solid #FFFFFF; background-color: ' + RAMPA[i] : 'border: 1.5px solid #A9BBC2; background-color: #FFFFFF') }; }),
+puntos: PALABRAS.map((p, i) => ({ v: i + 1, ver: (i + 1) + ', ' + p, sel: i + 1 === n, pick: () => this.setState({ n: i + 1 }), sty: 'width: 48px; height: 48px; border-radius: 999px; font-size: 17px; font-weight: 700; cursor: pointer; ' + (i + 1 === n ? 'border: 0; background: #0F1D24; color: #FFFFFF' : 'border: 1px solid #82939B; background: #FFFFFF; color: #0F1D24') })), };
+}
+}
+</script>
+</body>
+</html>

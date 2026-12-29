@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mis ventas, marcar vendida</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+button,input,select,textarea{font-family:inherit}
+a{color:#00718C}a:hover{color:#0F1D24}
+:focus-visible{outline:3px solid #00718C;outline-offset:2px}
+::placeholder{color:#5F727B;opacity:1}
+.rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.foto img{transition:transform .35s ease}a:hover .foto img{transform:scale(1.04)}
+@media (prefers-reduced-motion: reduce){.foto img{transition:none}a:hover .foto img{transform:none}}
+</style>
+</helmet>
+<div style="width: 100%; max-width: 480px; min-height: 100vh; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #0F1D24; font-family:'Red Hat Text','Segoe UI',system-ui,sans-serif; font-size: 16px; line-height: 1.45">
+<header style="display: flex; align-items: center; padding: 10px 20px 0"><a href="Main.dc.html" aria-label="[NOMBRE], ir al inicio" style="display: flex; align-items: center; gap: 10px; min-height: 44px; color: #0F1D24; text-decoration: none; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.01em"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true" style="display:block;flex-shrink:0"><circle cx="24" cy="24" r="24" fill="#1FC3E8"></circle><circle cx="24" cy="24" r="19" fill="#FFFFFF"></circle><circle cx="24" cy="24" r="14" fill="#0F1D24"></circle><circle cx="24" cy="24" r="9" fill="#1FC3E8"></circle><circle cx="24" cy="24" r="4" fill="#FFFFFF"></circle></svg><span>[NOMBRE]</span></a></header>
+<main style="display: flex; flex-direction: column; gap: 22px; padding: 14px 20px 32px">
+<h1 style="margin: 0; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -0.025em">Mis ventas</h1>
+<div role="group" aria-label="Qué ver" style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #E6EDF0"><button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.pick }}" style="{{ a.sty }}">Preguntas ({{ nPend }})</button><button type="button" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="{{ b.sty }}">Publicaciones</button></div>
+<sc-if value="{{ enP }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 16px"><sc-for list="{{ pend }}" as="x" hint-placeholder-count="2"><form onSubmit="{{ x.responder }}" style="display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 16px; border: 1px solid #E1E8EB; border-radius: 20px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #52656E"><img src="{{ x.img }}" alt="" style="display: block; width: 36px; height: 36px; border-radius: 9px"><span style="line-height: 1.3">{{ x.t }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 18px; line-height: 1.35; font-weight: 600; text-wrap: pretty">{{ x.q }}</p><p style="margin: 0; font-size: 13px; color: #52656E">{{ x.de }} · {{ x.cuando }}</p></div>
+<label for="{{ x.campo }}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Tu respuesta</label>
+<textarea id="{{ x.campo }}" rows="2" placeholder="Tu respuesta" value="{{ x.texto }}" onChange="{{ x.escribir }}" style="width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid #82939B; border-radius: 14px; background: #FFFFFF; font-size: 16px; line-height: 1.45; color: #0F1D24; resize: vertical"></textarea>
+<button type="submit" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; color: #0F1D24; background: #FFFFFF; border: 1.5px solid #0F1D24; min-height: 48px">Responder</button>
+</form></sc-for>
+<sc-if value="{{ alDia }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 20px; background: #F3F7F8"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" style="display:block;flex-shrink:0"><circle cx="24" cy="24" r="23.4" fill="#BDEBF6"></circle><circle cx="24" cy="24" r="19" fill="#7FD9EE"></circle><circle cx="24" cy="24" r="14.4" fill="#1FC3E8"></circle><circle cx="24" cy="24" r="9.6" fill="#00718C"></circle><circle cx="24" cy="24" r="4.8" fill="#0F1D24"></circle></svg><p style="margin: 0; font-weight: 600">Respondiste todas las preguntas.</p></div></sc-if></div><sc-if value="{{ hayHechas }}" hint-placeholder-val="{{ true }}"><section style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; font-size: 18px">Respondidas</h2>
+<sc-for list="{{ hechas }}" as="x" hint-placeholder-count="1"><div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-size: 13px; color: #52656E">{{ x.t }}</p><p style="margin: 0; font-weight: 600">{{ x.q }}</p><p style="margin: 0; padding: 10px 14px; border-radius: 4px 16px 16px 16px; background: #F3F7F8; font-size: 15px">{{ x.r }}</p></div></sc-for></section></sc-if></sc-if>
+<sc-if value="{{ enV }}" hint-placeholder-val="{{ false }}"><div><sc-for list="{{ pubs }}" as="p" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E1E8EB">
+<div style="display: flex; align-items: center; gap: 14px"><img src="{{ p.img }}" alt="" style="{{ p.foto }}"><div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><span style="font-weight: 600; line-height: 1.3">{{ p.t }}</span><span style="font-size: 14px; color: #52656E">{{ p.p }} · {{ p.estado }}</span>
+<sc-if value="{{ p.nota }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 14px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" style="display:block;flex-shrink:0"><circle cx="24" cy="24" r="23.4" fill="#BDEBF6"></circle><circle cx="24" cy="24" r="19" fill="#7FD9EE"></circle><circle cx="24" cy="24" r="14.4" fill="#1FC3E8"></circle><circle cx="24" cy="24" r="9.6" fill="#00718C"></circle><circle cx="24" cy="24" r="4.8" fill="#0F1D24"></circle></svg>Te calificó con {{ p.nota }}</span></sc-if>
+<sc-if value="{{ p.espera }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #52656E">Todavía no te calificó</span></sc-if>
+<sc-if value="{{ p.marcar }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ p.abrir }}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; color: #0F1D24; background: transparent; border: 0; color: #00718C; padding: 0 12px; min-height: 44px; padding: 0; justify-content: flex-start; font-size: 15px">Marcar vendida</button></sc-if>
+<sc-if value="{{ p.volver }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ p.reabrir }}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; color: #0F1D24; background: transparent; border: 0; color: #00718C; padding: 0 12px; min-height: 44px; padding: 0; justify-content: flex-start; font-size: 15px">Volver a publicar</button></sc-if></div></div>
+<sc-if value="{{ p.abierta }}" hint-placeholder-val="{{ false }}"><form onSubmit="{{ p.confirmar }}" style="margin: 0; padding: 18px 16px 12px; border-radius: 20px; background: #F3F7F8; display: flex; flex-direction: column; gap: 14px">
+<fieldset style="margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px"><legend style="padding: 0; margin-bottom: 12px; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 19px; line-height: 1.2; font-weight: 700">¿Quién la compró?</legend>
+<sc-for list="{{ p.opciones }}" as="o" hint-placeholder-count="4"><label style="{{ o.sty }}"><input type="radio" name="comprador" value="{{ o.v }}" checked="{{ o.on }}" onChange="{{ o.pick }}" style="width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: #00718C"><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; line-height: 1.3">{{ o.n }}</span><span style="font-size: 13px; color: #52656E">{{ o.d }}</span></span></label></sc-for></fieldset>
+<sc-if value="{{ p.pideCorreo }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 8px">
+<label for="correo-comprador" style="font-size: 15px; font-weight: 600">Correo de su cuenta</label>
+<input id="correo-comprador" type="email" placeholder="nombre@correo.com" value="{{ correo }}" onChange="{{ setCorreo }}" style="width: 100%; box-sizing: border-box; height: 52px; padding: 0 16px; border: 1px solid #82939B; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F1D24">
+</div></sc-if>
+<sc-if value="{{ p.avisa }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; line-height: 1.4; color: #52656E">Le avisamos por correo para que pueda calificarte.</p></sc-if>
+<sc-if value="{{ falta }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; font-weight: 600; color: #A8321F">{{ falta }}</p></sc-if>
+<div style="display: flex; flex-direction: column; gap: 2px"><button type="submit" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; color: #0F1D24; background: #1FC3E8; border: 0; ">Marcar vendida</button><button type="button" onClick="{{ p.cerrar }}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; color: #0F1D24; background: transparent; border: 0; color: #00718C; padding: 0 12px; min-height: 44px; font-size: 15px">Cancelar</button></div>
+</form></sc-if>
+</div></sc-for></div></sc-if>
+</main>
+<nav aria-label="Principal" style="position: sticky; bottom: 0; margin-top: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 12px 14px; background: #FFFFFF; border-top: 1px solid #E1E8EB">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 500; color: #52656E"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 32px; border-radius: 999px; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8"></path></svg></span>Explorar</a>
+<a href="Publicar.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 500; color: #52656E"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 32px; border-radius: 999px; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M12 5v14M5 12h14"></path></svg></span>Vender</a>
+<a href="MisVentas.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 700; color: #0F1D24"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 32px; border-radius: 999px; background: #1FC3E8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8L21 12l-8.5 8.5zM8 8v.01"></path></svg></span>Mis ventas</a>
+<a href="Ingresar.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 500; color: #52656E"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 32px; border-radius: 999px; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8M4.5 20.5c.8-3.6 3.8-5.5 7.500-5.500s6.700 1.900 7.500 5.500"></path></svg></span>Cuenta</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1114}}'>
+const tab = (on) => 'flex: 1; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; font-size: 15px; font-weight: 700; cursor: pointer; color: #0F1D24; background: ' + (on ? '#FFFFFF; box-shadow: 0 1px 4px rgba(15, 29, 36, .18)' : 'transparent');
+const PUBS = [{ id: 0, img: '/_blob/033bc6bdf19ea93f25ecddfcb0bf95e6', t: 'Mira Shibuya Ultima II RC', p: '$ 285.000' }, { id: 1, img: '/_blob/1675037261fd45270e7670d9871aac12', t: 'Estabilización Avalon Tec One', p: '$ 190.000' }, { id: 2, img: '/_blob/aa568f3b6820ab2fa7034872b5af36cb', t: 'Carcaj de campo Avalon', p: '$ 65.000' }];
+class Component extends DCLogic {
+state = { v: 'v', resp: {}, elige: 0, quien: 'Ana G.', correo: '', falta: '', vendidas: { 2: { de: 'Nicolás B.', nota: 5 } }, qs: [
+{ id: 1, img: '/_blob/033bc6bdf19ea93f25ecddfcb0bf95e6', t: 'Mira Shibuya Ultima II RC', q: '¿Tiene algún golpe en la barra?', de: 'Ana G.', cuando: 'Hace 3 horas', r: '' },
+{ id: 2, img: '/_blob/1675037261fd45270e7670d9871aac12', t: 'Estabilización Avalon Tec One', q: '¿Vendés la barra larga sola?', de: 'Pablo R.', cuando: 'Ayer', r: '' },
+{ id: 3, img: '/_blob/033bc6bdf19ea93f25ecddfcb0bf95e6', t: 'Mira Shibuya Ultima II RC', q: '¿Hacés envíos a Neuquén?', de: 'Lucía P.', cuando: 'Ayer', r: 'Sí, por encomienda. El envío corre por tu cuenta.' }] };
+renderVals() {
+const s = this.state;
+const item = (x) => ({ ...x, campo: 'resp' + x.id, texto: s.resp[x.id] || '', escribir: (e) => this.setState({ resp: { ...s.resp, [x.id]: e.target.value } }),
+responder: (e) => { e.preventDefault(); const t = (s.resp[x.id] || '').trim(); if (t) this.setState({ qs: s.qs.map((y) => (y.id === x.id ? { ...y, r: t } : y)) }); } });
+const pend = s.qs.filter((x) => !x.r).map(item), hechas = s.qs.filter((x) => x.r).map(item);
+const vals = { pend, hechas, nPend: pend.length, alDia: !pend.length, hayHechas: hechas.length > 0,
+falta: s.falta, correo: s.correo, setCorreo: (e) => this.setState({ correo: e.target.value, falta: '' }),
+pubs: PUBS.map((p) => { const venta = s.vendidas[p.id], abierta = s.elige === p.id;
+const gente = s.qs.filter((x) => x.t === p.t).map((x) => ({ v: x.de, n: x.de, d: 'Preguntó ' + x.cuando.toLowerCase() }));
+const opciones = [...gente, { v: 'correo', n: 'Otra persona con cuenta', d: 'La buscás por su correo' }, { v: 'sin', n: 'Alguien sin cuenta', d: 'La venta queda sin calificación' }];
+return { ...p, abierta, marcar: !venta && !abierta, volver: !!venta && !venta.nota, nota: venta ? venta.nota : 0, espera: !!venta && !!venta.de && !venta.nota,
+estado: !venta ? 'A la venta' : venta.de ? 'Vendida a ' + venta.de : 'Vendida',
+foto: 'display: block; width: 76px; height: 76px; border-radius: 14px; flex-shrink: 0; align-self: flex-start; opacity: ' + (venta ? '.5' : '1'),
+pideCorreo: s.quien === 'correo', avisa: s.quien !== '' && s.quien !== 'sin',
+opciones: opciones.map((o) => { const on = s.quien === o.v; return { ...o, on, pick: () => this.setState({ quien: o.v, falta: '' }), sty: 'display: flex; align-items: center; gap: 12px; min-height: 56px; box-sizing: border-box; padding: 8px 14px; border-radius: 14px; background: #FFFFFF; cursor: pointer; border: 1.5px solid ' + (on ? '#00718C' : '#E1E8EB') }; }),
+abrir: () => this.setState({ elige: p.id, quien: '', correo: '', falta: '' }), cerrar: () => this.setState({ elige: null, falta: '' }),
+reabrir: () => { const v = { ...s.vendidas }; delete v[p.id]; this.setState({ vendidas: v }); },
+confirmar: (e) => { e.preventDefault(); if (!s.quien) return this.setState({ falta: 'Elegí quién la compró.' }); if (s.quien === 'correo' && !/.+@.+/.test(s.correo)) return this.setState({ falta: 'Escribí el correo de quien la compró.' });
+this.setState({ elige: null, falta: '', vendidas: { ...s.vendidas, [p.id]: { de: s.quien === 'sin' ? '' : s.quien === 'correo' ? s.correo.trim() : s.quien, nota: 0 } } }); } }; }) };
+return { ...vals, enP: s.v === 'p', enV: s.v === 'v', a: { on: s.v === 'p', sty: tab(s.v === 'p'), pick: () => this.setState({ v: 'p' }) }, b: { on: s.v === 'v', sty: tab(s.v === 'v'), pick: () => this.setState({ v: 'v' }) } };
+}
+}
+</script>
+</body>
+</html>

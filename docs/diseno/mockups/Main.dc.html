@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Explorar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+button,input,select,textarea{font-family:inherit}
+a{color:#00718C}a:hover{color:#0F1D24}
+:focus-visible{outline:3px solid #00718C;outline-offset:2px}
+::placeholder{color:#5F727B;opacity:1}
+.rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.foto img{transition:transform .35s ease}a:hover .foto img{transform:scale(1.04)}
+@media (prefers-reduced-motion: reduce){.foto img{transition:none}a:hover .foto img{transform:none}}
+</style>
+</helmet>
+<div style="width: 100%; max-width: 480px; min-height: 100vh; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #0F1D24; font-family:'Red Hat Text','Segoe UI',system-ui,sans-serif; font-size: 16px; line-height: 1.45">
+<header style="display: flex; align-items: center; padding: 10px 20px 0"><a href="Main.dc.html" aria-label="[NOMBRE], ir al inicio" style="display: flex; align-items: center; gap: 10px; min-height: 44px; color: #0F1D24; text-decoration: none; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.01em"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true" style="display:block;flex-shrink:0"><circle cx="24" cy="24" r="24" fill="#1FC3E8"></circle><circle cx="24" cy="24" r="19" fill="#FFFFFF"></circle><circle cx="24" cy="24" r="14" fill="#0F1D24"></circle><circle cx="24" cy="24" r="9" fill="#1FC3E8"></circle><circle cx="24" cy="24" r="4" fill="#FFFFFF"></circle></svg><span>[NOMBRE]</span></a></header>
+<main style="display: flex; flex-direction: column; gap: 24px; padding: 14px 0 32px">
+<div style="display: flex; flex-direction: column; gap: 18px; padding: 0 20px">
+<h1 style="margin: 0; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: clamp(26px, 7.7vw, 30px); line-height: 1.08; font-weight: 800; letter-spacing: -0.025em; text-wrap: balance">Equipo de arquería, de arquero a arquero</h1>
+<div style="display: flex; gap: 10px">
+<div style="position: relative; flex: 1; min-width: 0">
+<span style="position: absolute; left: 16px; top: 15px; color: #52656E"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16.2 16.2L21 21"></path></svg></span>
+<label for="buscar" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Buscar publicaciones</label>
+<input id="buscar" type="search" placeholder="Mira, flechas, Hoyt…" value="{{ q }}" onChange="{{ escribir }}" style="width: 100%; box-sizing: border-box; height: 52px; padding: 0 16px 0 48px; border: 1px solid #82939B; border-radius: 999px; background: #FFFFFF; font-size: 16px; color: #0F1D24">
+</div>
+<a href="Filtros.dc.html" aria-label="Filtrar publicaciones" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: #FFFFFF; color: #0F1D24; border: 0; cursor: pointer; flex-shrink: 0; width: 52px; height: 52px; background: #0F1D24; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M8 14.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5"></path></svg></a>
+</div>
+</div>
+<div class="rail" role="group" aria-label="Categorías" style="display: flex; gap: 6px; overflow-x: auto; padding: 6px 16px">
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="9"><button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 0 0 82px; padding: 0; border: 0; background: transparent; cursor: pointer; font-size: 12.5px; font-weight: 600; color: #0F1D24"><span style="{{ c.disco }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ c.d }}"></path></svg></span>{{ c.n }}</button></sc-for>
+</div>
+<section style="display: flex; flex-direction: column; gap: 16px; padding: 0 20px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h2 aria-live="polite" style="margin: 0; font-size: 16px; font-weight: 600">{{ cuenta }}</h2>
+<label for="orden" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Ordenar</label>
+<select id="orden" value="{{ orden }}" onChange="{{ ordenar }}" style="height: 44px; border: 0; background: transparent; font-size: 15px; font-weight: 600; color: #00718C; cursor: pointer; text-align: right">
+<option value="rec">Más recientes</option><option value="men">Menor precio</option><option value="may">Mayor precio</option>
+</select>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px">
+<sc-for list="{{ lista }}" as="p" hint-placeholder-count="9"><a href="Publicacion.dc.html" style="{{ p.box }}">
+<span class="foto" style="{{ p.marco }}"><img src="{{ p.img }}" alt="{{ p.t }}" style="display: block; width: 100%; height: 100%; object-fit: cover"></span>
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums">{{ p.precio }}</span>
+<span style="font-size: 15px; line-height: 1.35; font-weight: 500; text-wrap: balance">{{ p.t }}</span>
+<span style="font-size: 13px; line-height: 1.4; color: #52656E">{{ p.meta }}</span>
+</span>
+</a></sc-for>
+</div>
+<sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 32px 16px; text-align: center"><svg width="72" height="72" viewBox="0 0 48 48" aria-hidden="true" style="display:block;flex-shrink:0"><circle cx="24" cy="24" r="23.4" fill="#FFFFFF" stroke="#A9BBC2" stroke-width="1.2"></circle><circle cx="24" cy="24" r="19" fill="#FFFFFF" stroke="#A9BBC2" stroke-width="1.2"></circle><circle cx="24" cy="24" r="14.4" fill="#FFFFFF" stroke="#A9BBC2" stroke-width="1.2"></circle><circle cx="24" cy="24" r="9.6" fill="#FFFFFF" stroke="#A9BBC2" stroke-width="1.2"></circle><circle cx="24" cy="24" r="4.8" fill="#FFFFFF" stroke="#A9BBC2" stroke-width="1.2"></circle></svg><p style="margin: 0; max-width: 280px">No hay publicaciones con esa búsqueda. Probá con otra palabra o mirá todas las categorías.</p><button type="button" onClick="{{ limpiar }}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; color: #0F1D24; background: #FFFFFF; border: 1.5px solid #0F1D24; ">Ver todo</button></div></sc-if>
+</section>
+</main>
+<nav aria-label="Principal" style="position: sticky; bottom: 0; margin-top: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 12px 14px; background: #FFFFFF; border-top: 1px solid #E1E8EB">
+<a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 700; color: #0F1D24"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 32px; border-radius: 999px; background: #1FC3E8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8"></path></svg></span>Explorar</a>
+<a href="Publicar.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 500; color: #52656E"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 32px; border-radius: 999px; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M12 5v14M5 12h14"></path></svg></span>Vender</a>
+<a href="MisVentas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 500; color: #52656E"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 32px; border-radius: 999px; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8L21 12l-8.5 8.5zM8 8v.01"></path></svg></span>Mis ventas</a>
+<a href="Ingresar.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 500; color: #52656E"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 32px; border-radius: 999px; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8M4.5 20.5c.8-3.6 3.8-5.5 7.500-5.500s6.700 1.900 7.500 5.500"></path></svg></span>Cuenta</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1994}}'>
+const DATA = [
+{ t: '12 flechas Easton ACE 570', n: 420000, img: '/_blob/aba677855e27a2afafe1bf8c00df9ad4', cat: 'Flechas', arco: 'Recurvo', estado: 'Usado', mano: '', marca: 'Easton', lugar: 'Córdoba' },
+{ t: 'Mira Shibuya Ultima II RC', n: 285000, img: '/_blob/033bc6bdf19ea93f25ecddfcb0bf95e6', cat: 'Miras', arco: 'Recurvo', estado: 'Como nuevo', mano: 'Diestro', marca: 'Shibuya', lugar: 'Bahía Blanca' },
+{ t: 'Cuerpo Hoyt Formula Xi 25″', n: 890000, img: '/_blob/45f6dda4c2dbd69ad1b1a254cc8f8980', cat: 'Arcos', arco: 'Recurvo', estado: 'Usado', mano: 'Zurdo', marca: 'Hoyt', lugar: 'Rosario' },
+{ t: 'Disparador Carter Wise Choice', n: 240000, img: '/_blob/6c86896b1fcf7336655efe26d1f5d9b0', cat: 'Disparadores', arco: 'Compuesto', estado: 'Usado', mano: '', marca: 'Carter', lugar: 'Mendoza' },
+{ t: 'Estabilización Avalon Tec One', n: 190000, img: '/_blob/1675037261fd45270e7670d9871aac12', cat: 'Estabilización', arco: 'Recurvo', estado: 'Como nuevo', mano: '', marca: 'Avalon', lugar: 'Bahía Blanca' },
+{ t: 'Palas WNS Explore W1 68″ 34 lb', n: 310000, img: '/_blob/b4ce630f14806d6ef6a7c66bdcac44fe', cat: 'Arcos', arco: 'Recurvo', estado: 'Como nuevo', mano: '', marca: 'WNS', lugar: 'Neuquén' },
+{ t: 'Carcaj de campo Avalon', n: 65000, img: '/_blob/aa568f3b6820ab2fa7034872b5af36cb', cat: 'Carcajes', arco: 'Raso', estado: 'Nuevo', mano: 'Diestro', marca: 'Avalon', lugar: 'Tandil' },
+{ t: 'Dactilera AAE Elite, talle M', n: 58000, img: '/_blob/e261f5a2e97c2d03a1dacbff1e7ca3c2', cat: 'Protecciones', arco: 'Recurvo', estado: 'Nuevo', mano: 'Diestro', marca: 'AAE', lugar: 'CABA' },
+{ t: 'Valija rígida Cartel para recurvo', n: 120000, img: '/_blob/034d562564b2340c055948f0b5beba07', cat: 'Valijas', arco: 'Recurvo', estado: 'Usado', mano: '', marca: 'Cartel', lugar: 'Mar del Plata' }
+];
+const pesos = (n) => '$ ' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+const limpio = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const CATS = [["Todo","M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8"],["Arcos","M8 3c7 2 9.500 5.500 9.500 9s-2.500 7-9.500 9M8 3v18M3 12h18M18.500 9.500L21 12l-2.500 2.500"],["Flechas","M5 19L20 4M15.500 4H20v4.500M5 19l-1.500-3.500M5 19l3.500 1.500M8 16l-1.500-3.500M8 16l3.500 1.500"],["Miras","M12 4.500a7.500 7.500 0 1 0 0 15a7.500 7.500 0 0 0 0-15M12 2v5M12 17v5M2 12h5M17 12h5"],["Estabilización","M4 20L16 8M13.500 5.500l5 5M16.500 2.500l5 5M4 11l9 9"],["Disparadores","M10 21a3 3 0 0 1-3-3v-1.500a2.300 2.300 0 0 0 0-4.500V8.500A2.500 2.500 0 0 1 9.500 6H10V3h4M10 6h3a4 4 0 0 1 4 4v8a3 3 0 0 1-3 3zM17 12h3"],["Carcajes","M7 9h10l-1.500 12h-7zM9 9V3.500M12 9V2.500M15 9V3.500"],["Protecciones","M12 3l7 2.800V11c0 5-3 8-7 10c-4-2-7-5-7-10V5.800z"],["Valijas","M3.500 8h17v11.500h-17zM9 8V4.500h6V8M3.500 13.500h17"]];
+class Component extends DCLogic {
+state = { q: '', cat: 'Todo', orden: 'rec' };
+renderVals() {
+const { q, cat, orden } = this.state;
+const hay = (p) => limpio([p.t, p.cat, p.marca, p.lugar].join(' ')).includes(limpio(q.trim()));
+let l = DATA.filter((p) => (cat === 'Todo' || p.cat === cat) && hay(p));
+if (orden !== 'rec') l = [...l].sort((a, b) => (orden === 'men' ? a.n - b.n : b.n - a.n));
+const portada = l.length % 2 === 1 && l.length > 2;
+return {
+q, orden,
+escribir: (e) => this.setState({ q: e.target.value }),
+ordenar: (e) => this.setState({ orden: e.target.value }),
+limpiar: () => this.setState({ q: '', cat: 'Todo' }),
+cuenta: l.length === 1 ? '1 publicación' : l.length + ' publicaciones',
+vacio: l.length === 0,
+cats: CATS.map(([n, d]) => ({ n, d, on: n === cat, pick: () => this.setState({ cat: n }),
+disco: 'display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 999px; ' + (n === cat ? 'background: #1FC3E8; box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px #0F1D24' : 'background: #EDF3F5') })),
+lista: l.map((p, i) => ({ ...p, precio: pesos(p.n), meta: p.estado + ' · ' + p.lugar,
+box: 'display: flex; flex-direction: column; gap: 10px; color: #0F1D24; text-decoration: none; min-width: 0' + (portada && i === 0 ? '; grid-column: 1 / -1' : ''),
+marco: 'display: block; overflow: hidden; border-radius: 18px; aspect-ratio: ' + (portada && i === 0 ? '8 / 5' : '1') }))
+};
+}
+}
+</script>
+</body>
+</html>

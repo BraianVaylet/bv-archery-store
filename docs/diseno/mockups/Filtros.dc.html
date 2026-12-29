@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Filtros</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+button,input,select,textarea{font-family:inherit}
+a{color:#00718C}a:hover{color:#0F1D24}
+:focus-visible{outline:3px solid #00718C;outline-offset:2px}
+::placeholder{color:#5F727B;opacity:1}
+.rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.foto img{transition:transform .35s ease}a:hover .foto img{transform:scale(1.04)}
+@media (prefers-reduced-motion: reduce){.foto img{transition:none}a:hover .foto img{transform:none}}
+</style>
+</helmet>
+<div style="width: 100%; max-width: 480px; min-height: 100vh; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #0F1D24; font-family:'Red Hat Text','Segoe UI',system-ui,sans-serif; font-size: 16px; line-height: 1.45">
+<header style="position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 60px; padding: 4px 12px; background: #FFFFFF">
+<a href="Main.dc.html" aria-label="Cerrar filtros" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: #FFFFFF; color: #0F1D24; border: 0; cursor: pointer; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<span style="font-size: 16px; font-weight: 600">Filtros</span>
+<span style="display: flex; justify-content: flex-end"><button type="button" onClick="{{ limpiar }}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; color: #0F1D24; background: transparent; border: 0; color: #00718C; padding: 0 12px; min-height: 44px; font-size: 15px">Limpiar</button></span>
+</header>
+<main style="display: flex; flex-direction: column; gap: 34px; padding: 14px 20px 32px">
+<section style="display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; font-size: 18px">Categoría</h2><div role="group" aria-label="Categoría" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ cat }}" as="o" hint-placeholder-count="8"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.sty }}"><sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M5 12.5l4.500 4.500L19 7.500"></path></svg></sc-if>{{ o.n }}</button></sc-for>
+</div></section>
+<section style="display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; font-size: 18px">Tipo de arco</h2><div role="group" aria-label="Tipo de arco" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ arco }}" as="o" hint-placeholder-count="4"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.sty }}"><sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M5 12.5l4.500 4.500L19 7.500"></path></svg></sc-if>{{ o.n }}</button></sc-for>
+</div></section>
+<section style="display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; font-size: 18px">Estado</h2><div role="group" aria-label="Estado" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ estado }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.sty }}"><sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M5 12.5l4.500 4.500L19 7.500"></path></svg></sc-if>{{ o.n }}</button></sc-for>
+</div></section>
+<section style="display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; font-size: 18px">Precio</h2><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><div style="display: flex; flex-direction: column; gap: 8px">
+<label for="min" style="font-size: 15px; font-weight: 600">Desde</label>
+<input id="min" inputmode="numeric" placeholder="$ 0" value="{{ min }}" onChange="{{ setMin }}" style="width: 100%; box-sizing: border-box; height: 52px; padding: 0 16px; border: 1px solid #82939B; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F1D24">
+</div><div style="display: flex; flex-direction: column; gap: 8px">
+<label for="max" style="font-size: 15px; font-weight: 600">Hasta</label>
+<input id="max" inputmode="numeric" placeholder="Sin tope" value="{{ max }}" onChange="{{ setMax }}" style="width: 100%; box-sizing: border-box; height: 52px; padding: 0 16px; border: 1px solid #82939B; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F1D24">
+</div></div></section>
+<section style="display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; font-size: 18px">Mano</h2><div role="group" aria-label="Mano" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ mano }}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.sty }}"><sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M5 12.5l4.500 4.500L19 7.500"></path></svg></sc-if>{{ o.n }}</button></sc-for>
+</div></section>
+<section style="display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-family:'Red Hat Display','Segoe UI',system-ui,sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; font-size: 18px">Marca</h2><div role="group" aria-label="Marca" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ marca }}" as="o" hint-placeholder-count="8"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.sty }}"><sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M5 12.5l4.500 4.500L19 7.500"></path></svg></sc-if>{{ o.n }}</button></sc-for>
+</div></section>
+</main>
+<div style="position: sticky; bottom: 0; margin-top: auto; padding: 12px 20px 18px; background: #FFFFFF; border-top: 1px solid #E1E8EB"><a href="Main.dc.html" aria-live="polite" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; color: #0F1D24; background: #1FC3E8; border: 0; ">{{ ver }}</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1090}}'>
+const DATA = [
+{ t: '12 flechas Easton ACE 570', n: 420000, img: '/_blob/aba677855e27a2afafe1bf8c00df9ad4', cat: 'Flechas', arco: 'Recurvo', estado: 'Usado', mano: '', marca: 'Easton', lugar: 'Córdoba' },
+{ t: 'Mira Shibuya Ultima II RC', n: 285000, img: '/_blob/033bc6bdf19ea93f25ecddfcb0bf95e6', cat: 'Miras', arco: 'Recurvo', estado: 'Como nuevo', mano: 'Diestro', marca: 'Shibuya', lugar: 'Bahía Blanca' },
+{ t: 'Cuerpo Hoyt Formula Xi 25″', n: 890000, img: '/_blob/45f6dda4c2dbd69ad1b1a254cc8f8980', cat: 'Arcos', arco: 'Recurvo', estado: 'Usado', mano: 'Zurdo', marca: 'Hoyt', lugar: 'Rosario' },
+{ t: 'Disparador Carter Wise Choice', n: 240000, img: '/_blob/6c86896b1fcf7336655efe26d1f5d9b0', cat: 'Disparadores', arco: 'Compuesto', estado: 'Usado', mano: '', marca: 'Carter', lugar: 'Mendoza' },
+{ t: 'Estabilización Avalon Tec One', n: 190000, img: '/_blob/1675037261fd45270e7670d9871aac12', cat: 'Estabilización', arco: 'Recurvo', estado: 'Como nuevo', mano: '', marca: 'Avalon', lugar: 'Bahía Blanca' },
+{ t: 'Palas WNS Explore W1 68″ 34 lb', n: 310000, img: '/_blob/b4ce630f14806d6ef6a7c66bdcac44fe', cat: 'Arcos', arco: 'Recurvo', estado: 'Como nuevo', mano: '', marca: 'WNS', lugar: 'Neuquén' },
+{ t: 'Carcaj de campo Avalon', n: 65000, img: '/_blob/aa568f3b6820ab2fa7034872b5af36cb', cat: 'Carcajes', arco: 'Raso', estado: 'Nuevo', mano: 'Diestro', marca: 'Avalon', lugar: 'Tandil' },
+{ t: 'Dactilera AAE Elite, talle M', n: 58000, img: '/_blob/e261f5a2e97c2d03a1dacbff1e7ca3c2', cat: 'Protecciones', arco: 'Recurvo', estado: 'Nuevo', mano: 'Diestro', marca: 'AAE', lugar: 'CABA' },
+{ t: 'Valija rígida Cartel para recurvo', n: 120000, img: '/_blob/034d562564b2340c055948f0b5beba07', cat: 'Valijas', arco: 'Recurvo', estado: 'Usado', mano: '', marca: 'Cartel', lugar: 'Mar del Plata' }
+];
+const pesos = (n) => '$ ' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+const limpio = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const GRUPOS = { cat: ['Arcos', 'Flechas', 'Miras', 'Estabilización', 'Disparadores', 'Carcajes', 'Protecciones', 'Valijas'], arco: ['Recurvo', 'Compuesto', 'Raso', 'Tradicional'], estado: ['Nuevo', 'Como nuevo', 'Usado'], mano: ['Diestro', 'Zurdo'], marca: ['Shibuya', 'Easton', 'Hoyt', 'Avalon', 'WNS', 'Carter', 'AAE', 'Cartel'] };
+const pasa = (p, s) => Object.keys(GRUPOS).every((g) => !s[g].length || s[g].includes(p[g])) && (!s.min || p.n >= +s.min) && (!s.max || p.n <= +s.max);
+const VACIO = { cat: [], arco: [], estado: [], mano: [], marca: [], min: '', max: '' };
+const cambia = (l, x) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]);
+const num = (v) => v.replace(/\D/g, '');
+const chip = (on) => 'display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; color: #0F1D24; ' + (on ? 'background: #DCF4FA; border: 1.5px solid #00718C' : 'background: #FFFFFF; border: 1px solid #82939B');
+class Component extends DCLogic {
+state = { ...VACIO, arco: ['Recurvo'], estado: ['Como nuevo'] };
+renderVals() {
+const s = this.state;
+const k = DATA.filter((p) => pasa(p, s)).length;
+const grupo = (g) => GRUPOS[g].map((n) => { const on = s[g].includes(n); return { n, on, sty: chip(on), pick: () => this.setState({ [g]: cambia(s[g], n) }) }; });
+return { cat: grupo('cat'), arco: grupo('arco'), estado: grupo('estado'), mano: grupo('mano'), marca: grupo('marca'),
+min: s.min, max: s.max, setMin: (e) => this.setState({ min: num(e.target.value) }), setMax: (e) => this.setState({ max: num(e.target.value) }),
+limpiar: () => this.setState({ ...VACIO }),
+ver: k === 0 ? 'Ninguna publicación coincide' : k === 1 ? 'Ver 1 publicación' : 'Ver ' + k + ' publicaciones' };
+}
+}
+</script>
+</body>
+</html>
