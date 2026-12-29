@@ -17,6 +17,34 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `INF-3` — Migraciones y banco de pruebas
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- Los tests aplican las migraciones con un rol que imita al `postgres` de Supabase: crea roles y saltea RLS, pero no es superusuario. Con uno, un permiso faltante recién aparecería al desplegar.
+- Los errores de negocio salen de la base con SQLSTATE `BAS01` y el código de la API como mensaje. Nadie tiene que interpretar un texto.
+- «Vendida» y «tiene una venta vigente» se controlan juntas al confirmar. Sin eso, un repositorio podía reabrir una publicación calificada salteando la venta.
+- Eliminar borra el celular y las fotos desde un trigger. No depende de que la API se acuerde.
+- El último uso de una sesión se anota como mucho una vez por hora, para no escribir en cada pedido.
+
+**Desvíos**
+
+- Una publicación oculta tampoco se puede marcar vendida ni volver a publicar. La spec 008 dice «puede borrarla, no editarla» y se tomó literal.
+- Si un link de calificación está usado y además es propio, se informa «usado». CAL-A5 y CAL-A11 no decían cuál gana.
+- [`MODELO_DE_DATOS.md`](MODELO_DE_DATOS.md) ya no repite el SQL: manda el de las migraciones.
+
+**Tests:** 121 nuevos, 444 en total. Corrieron en Postgres 19 y 17. Se rompieron 11 reglas a propósito, una por vez, y las 11 hicieron fallar algún test. Dos transacciones a la vez no se pueden probar con PGlite.
+
+**Deuda**
+
+- Falta definir quién crea el perfil al registrarse (`BE-3`) y la función que limpia fotos sin publicar (`BE-5`).
+- El adaptador de `pg` llega con la primera ruta que use la base (`BE-2`).
+- La revisión de seguridad la hizo la misma sesión que escribió el código, con la lista de `security-reviewer`. Conviene una aparte antes de `INF-4`.
+
+---
+
 ## 2026-12-29 · `SH-5` — Esquemas compartidos
 
 **Autor:** Claude Code · **Estado:** cerrada

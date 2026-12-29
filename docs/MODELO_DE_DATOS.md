@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Diseño de la base. El SQL de acá es la referencia para escribir las migraciones (`INF-3`); una vez que existan, mandan las migraciones y este documento explica el porqué.
+El SQL está en [`supabase/migrations/`](../supabase/migrations/) y es lo que manda. Este documento explica el porqué.
 
 ---
 
@@ -19,98 +19,23 @@ Todo vive en el esquema `app`, que no se expone. `public` queda vacío.
 
 ## 2. Tablas
 
+| Tabla | Guarda | Para tener en cuenta |
+|---|---|---|
+| `profiles` | Nombre y aceptación de los términos | El correo vive en `auth.users` |
+| `sessions` | SHA-256 de la cookie, último uso y vencimiento | Nunca el valor que sirve para ingresar |
+| `listings` | La publicación | `brand_key` y `search` se calculan solas. `hidden_at` es de moderación |
+| `listing_contacts` | El celular | Aparte, para que un `select` de publicaciones no lo traiga |
+| `listing_photos` | Medidas y clave del archivo | Sin `listing_id`: subida y sin publicar |
+| `sales` | Cada venta, con el título de ese momento | Volver a publicar la anula con `voided_at`, no la borra |
+| `ratings` | Puntaje y comentario | Una por venta. `rater_id` queda nulo si esa persona borra su cuenta |
+| `storage_trash` | Archivos por borrar de Storage | La llena un trigger |
+| `heartbeat` | Una sola fila | Mantiene despierta la base ([ADR-007](adr/007-mantener-la-base-despierta.md)) |
+
+Las listas y los topes de los `check` repiten los de `@bas/shared`. Un test los compara.
+
+Falta crear, en `BE-13`:
+
 ```sql
-create table app.profiles (
-  id                uuid primary key references auth.users (id) on delete cascade,
-  display_name      text not null check (char_length(display_name) between 2 and 40),
-  terms_version     text not null,
-  terms_accepted_at timestamptz not null,
-  created_at        timestamptz not null default now()
-);
-
-create table app.sessions (
-  id_hash      bytea primary key,                 -- SHA-256 del valor de la cookie
-  user_id      uuid not null references app.profiles (id) on delete cascade,
-  created_at   timestamptz not null default now(),
-  last_seen_at timestamptz not null default now(),
-  expires_at   timestamptz not null
-);
-
-create table app.listings (
-  id             uuid primary key default gen_random_uuid(),
-  short_id       text not null unique check (short_id ~ '^[A-Za-z0-9]{10}$'),
-  seller_id      uuid not null references app.profiles (id) on delete cascade,
-  title          text not null check (char_length(title) between 5 and 60),
-  description    text not null check (char_length(description) between 10 and 2000),
-  price_amount   integer not null check (price_amount between 1 and 999999999),
-  price_currency text not null check (price_currency in ('ARS', 'USD')),
-  province       text not null check (province ~ '^[A-HJ-NP-Z]$'),   -- letra ISO 3166-2:AR
-  city           text not null check (char_length(city) between 2 and 60),
-  category       text check (category in ('bows','arrows','sights','scopes','stabilizers','releases',
-                   'rests','bags','compound_accessories','bow_accessories','archer_accessories',
-                   'weights','other')),
-  disciplines    text[] not null default '{}' check (disciplines <@ array[
-                   'compound_open','compound_hunter','barebow','recurve','traditional','longbow']),
-  condition      text check (condition in ('new','like_new','used')),
-  hand           text check (hand in ('right','left','both')),
-  brand          text check (char_length(brand) between 1 and 40),
-  brand_key      text generated always as (app.fold(brand)) stored,
-  model          text check (char_length(model) between 1 and 60),
-  year           smallint check (year between 1950 and 2100),
-  extras         jsonb not null default '[]'
-                   check (jsonb_typeof(extras) = 'array' and jsonb_array_length(extras) <= 6),
-  status         text not null default 'active' check (status in ('active','sold','deleted')),
-  hidden_at      timestamptz,                     -- solo moderación
-  search         tsvector generated always as (
-                   setweight(to_tsvector('spanish', app.fold(title)), 'A') ||
-                   setweight(to_tsvector('spanish', app.fold(coalesce(brand,'') || ' ' || coalesce(model,''))), 'A') ||
-                   setweight(to_tsvector('spanish', app.fold(city)), 'B') ||
-                   setweight(to_tsvector('spanish', app.fold(description)), 'C')) stored,
-  published_at   timestamptz not null default now(),
-  updated_at     timestamptz not null default now()
-);
-
-create table app.listing_contacts (
-  listing_id uuid primary key references app.listings (id) on delete cascade,
-  phone_e164 text not null check (phone_e164 ~ '^\+549[0-9]{10}$')
-);
-
-create table app.listing_photos (
-  id          uuid primary key default gen_random_uuid(),
-  owner_id    uuid not null references app.profiles (id) on delete cascade,
-  listing_id  uuid references app.listings (id) on delete cascade,  -- null: subida sin publicar
-  position    smallint check (position between 0 and 3),
-  storage_key text not null unique,
-  width       integer not null,
-  height      integer not null,
-  bytes       integer not null,
-  created_at  timestamptz not null default now(),
-  unique (listing_id, position) deferrable initially deferred,
-  check ((listing_id is null) = (position is null))
-);
-
-create table app.sales (
-  id             uuid primary key default gen_random_uuid(),
-  listing_id     uuid not null references app.listings (id) on delete cascade,
-  seller_id      uuid not null references app.profiles (id) on delete cascade,
-  title_snapshot text not null,
-  sold_at        timestamptz not null default now(),
-  voided_at      timestamptz                      -- se llena al volver a publicar
-);
-create unique index sales_one_live on app.sales (listing_id) where voided_at is null;
-
-create table app.ratings (
-  id                uuid primary key default gen_random_uuid(),
-  sale_id           uuid not null unique references app.sales (id) on delete cascade,
-  seller_id         uuid not null references app.profiles (id) on delete cascade,
-  rater_id          uuid references app.profiles (id) on delete set null,
-  score             smallint not null check (score between 1 and 5),
-  comment           text check (char_length(comment) between 1 and 500),
-  comment_hidden_at timestamptz,
-  created_at        timestamptz not null default now(),
-  check (rater_id is distinct from seller_id)
-);
-
 create table app.reports (
   id           uuid primary key default gen_random_uuid(),
   listing_id   uuid not null references app.listings (id) on delete cascade,
@@ -127,29 +52,13 @@ create table app.moderation_log (
   action text not null, target_id uuid not null, reason text not null,
   created_at timestamptz not null default now()
 );
-
-create table app.storage_trash (
-  storage_key text primary key, created_at timestamptz not null default now()
-);
-
-create table app.heartbeat (
-  id smallint primary key check (id = 1), beat_at timestamptz not null, source text not null
-);
 ```
 
 ### Funciones de apoyo
 
-```sql
--- Minúsculas y sin acentos. `unaccent` es STABLE porque su diccionario podría cambiar;
--- se fija el diccionario para poder usarla en columnas generadas.
-create function app.fold(value text) returns text
-language sql immutable parallel safe set search_path = ''
-as $$ select lower(extensions.unaccent('extensions.unaccent'::regdictionary, value)) $$;
-
-create function app.uid() returns uuid
-language sql stable set search_path = ''
-as $$ select nullif(current_setting('app.user_id', true), '')::uuid $$;
-```
+- `app.uid()`: quién pide. Lee el valor que declara `withUser`.
+- `app.fold(texto)`: minúsculas y sin acentos. Fija el diccionario de `unaccent` para poder usarse en columnas generadas.
+- `app.fail(código)`: levanta un error de negocio con SQLSTATE `BAS01` y un código de [`API.md`](API.md) §6 como mensaje. La API lo traduce sin interpretar textos.
 
 ### Índices
 
@@ -174,8 +83,8 @@ El rol `app_api` no es dueño de las tablas, no puede saltear RLS y tiene solo e
 | `sessions` | nada directo | Solo por función |
 | `listings` | leer, insertar, actualizar columnas de contenido y `status` | Leer: visible o propia. Escribir: propia |
 | `listing_contacts` | leer, insertar, actualizar, borrar | Solo el dueño de la publicación |
-| `listing_photos` | todo | Leer: propia o de una publicación visible. Escribir: propia |
-| `sales` | leer, insertar, llenar `voided_at` | Solo el vendedor |
+| `listing_photos` | leer, insertar, asignar publicación y lugar, borrar | Leer: propia o de una publicación visible. Escribir: propia, y solo en una publicación propia |
+| `sales` | leer, insertar, llenar `voided_at` | Solo el vendedor, y de una publicación ya marcada vendida |
 | `ratings` | leer | Todos. Se insertan solo por función |
 | `reports` | insertar | Sin lectura |
 | `heartbeat` | leer, actualizar | Fila única |
@@ -194,10 +103,10 @@ Son `security definer`, con `set search_path = ''` y ejecución revocada a `publ
 
 | Función | Devuelve | Controla |
 |---|---|---|
-| `session_create`, `session_resolve`, `session_revoke`, `session_revoke_all` | Usuario de una sesión | Vencimiento |
+| `session_create`, `session_resolve`, `session_revoke`, `session_revoke_all` | Usuario de una sesión, con su correo | 30 días sin uso, 90 en total |
 | `contact_for(short_id)` | Celular, nombre y título | Publicación activa y no oculta |
 | `seller_stats(seller_id)` | Promedio, cantidad por puntaje, ventas, publicaciones | Nada privado |
-| `rating_link_info(sale_id)` | Vendedor, artículo y estado del link | No devuelve datos de la publicación |
+| `rating_link_info(sale_id)` | Vendedor, artículo y estado del link | No devuelve datos de la publicación. Si se cumplen varios estados, gana el primero: usado, vencido, propio |
 | `submit_rating(sale_id, score, comment)` | La calificación creada | Todo lo de §4 |
 
 ## 4. Reglas que cuida la base
@@ -211,9 +120,11 @@ Son `security definer`, con `set search_path = ''` y ejecución revocada a `publ
 | Calificar y reabrir al mismo tiempo | Ambas toman `for update` sobre la venta |
 | No reabrir una venta calificada | Trigger sobre `sales.voided_at` |
 | Transiciones válidas de estado | Trigger: `active→sold`, `sold→active`, `active→deleted`, `sold→deleted` |
-| Vendida u oculta no se edita | Mismo trigger |
-| De 1 a 4 fotos | Máximo por `position`; mínimo por trigger diferido al confirmar, salvo en eliminadas |
+| Vendida u oculta no se edita | Mismo trigger. Una oculta solo se puede eliminar |
+| Vendida si y solo si hay una venta vigente | Trigger diferido al confirmar. Un repositorio que olvide una de las dos partes falla |
+| De 1 a 4 fotos | Máximo por `position`; mínimo en el mismo trigger diferido, salvo en eliminadas |
 | Una foto en una sola publicación | `listing_id` se asigna una vez; el segundo intento no afecta filas. Es lo que evita publicaciones dobles |
+| Eliminar borra el celular y las fotos | Trigger al pasar a `deleted` |
 
 ## 5. Qué pasa al borrar
 
@@ -223,7 +134,7 @@ Son `security definer`, con `set search_path = ''` y ejecución revocada a `publ
 | Borrar cuenta | Todo lo propio, en cascada desde `auth.users` | Calificaciones dadas, con `rater_id` nulo |
 | Volver a publicar | Nada | Venta con `voided_at` |
 
-`description` tiene mínimo de 10 caracteres: al eliminar se reemplaza por `[eliminada]`.
+`description` tiene mínimo de 10 caracteres: al eliminar se reemplaza por `[eliminada]`. Todo esto lo hace la base, no la API.
 
 ## 6. Migraciones
 
