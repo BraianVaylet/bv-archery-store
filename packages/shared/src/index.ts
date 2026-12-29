@@ -1,9 +1,11 @@
 export { APP_NAME } from './brand.ts';
 export * from './catalog.ts';
-export { formatRelativeDate } from './dates.ts';
+export { argentineYear, formatRelativeDate } from './dates.ts';
 export * from './errors.ts';
 export { LIMITS } from './limits.ts';
 export { formatPrice, type Price, parsePrice } from './money.ts';
 export { listingPath } from './paths.ts';
 export { normalizePhone } from './phone.ts';
+export { parseSearch, type Search, SORTS, type Sort } from './search.ts';
+export { textLength, truncate } from './text.ts';
 export { contactLink, ratingRequestLink, shareListingLink } from './whatsapp.ts';

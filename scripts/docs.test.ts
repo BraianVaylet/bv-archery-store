@@ -5,6 +5,7 @@ import {
   CONDITIONS,
   DISCIPLINES,
   ERRORS,
+  FIELD_CODES,
   HANDS,
   SCORES,
 } from '../packages/shared/src/index.ts';
@@ -45,6 +46,15 @@ describe('docs/FUNCIONAL.md §5', () => {
     ['Mano', HANDS],
   ])('PUB-A13: %s tiene los mismos valores, en el mismo orden', (name, catalog) => {
     expect(Object.values(catalog)).toEqual(listed(name));
+  });
+});
+
+describe('docs/API.md §1', () => {
+  it('los códigos de campo son los documentados', () => {
+    const documented = rows(section('docs/API.md', '1.'))
+      .map(([code = '']) => code.match(/^`([A-Z_]+)`$/)?.[1])
+      .filter((code) => code !== undefined);
+    expect(documented).toEqual([...FIELD_CODES]);
   });
 });
 

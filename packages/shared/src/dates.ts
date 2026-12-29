@@ -6,6 +6,8 @@ const ARGENTINE_DAY = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'America/Argentina/Buenos_Aires',
 });
 
+export const argentineYear = (date: Date) => Number(ARGENTINE_DAY.format(date).slice(0, 4));
+
 /** «Hoy», «Ayer», «Hace 3 días» y, pasados los 30, `dd/mm/aaaa`. El día es el de Argentina. */
 export function formatRelativeDate(date: Date, now: Date): string {
   const day = ARGENTINE_DAY.format(date);

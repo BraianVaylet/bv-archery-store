@@ -43,3 +43,15 @@ export const ERRORS = {
 } as const satisfies Record<string, ErrorEntry>;
 
 export type ErrorCode = keyof typeof ERRORS;
+
+/** Qué tiene de malo un campo. El texto lo pone cada pantalla. */
+export const FIELD_CODES = [
+  'REQUIRED',
+  'TOO_SHORT',
+  'TOO_LONG',
+  'TOO_MANY',
+  'HAS_LINK',
+  'INVALID',
+  'UNKNOWN',
+] as const;
+export type FieldCode = (typeof FIELD_CODES)[number];

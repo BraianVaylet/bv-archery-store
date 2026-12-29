@@ -61,7 +61,9 @@ packages/
   shared/   @bas/shared   Dominio puro. Sin I/O, reloj ni azar.
     src/catalog.ts        categorías, disciplinas, estados, manos, provincias
     src/limits.ts         todos los topes numéricos
-    src/schemas/          Zod: lo que viaja entre cliente y servidor
+    src/schemas/          Zod: lo que viaja entre cliente y servidor. Se importa de `@bas/shared/schemas`
+    src/search.ts         lectura de una búsqueda desde la dirección, sin Zod
+    src/text.ts           limpieza y largo de textos
     src/phone.ts          normalización de celulares argentinos
     src/money.ts          formato y lectura de precios
     src/dates.ts          fechas relativas, en hora de Argentina
