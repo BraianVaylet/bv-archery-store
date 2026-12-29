@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { contactLink, ratingRequestLink, shareListingLink } from './whatsapp.ts';
 
 const url = 'https://ejemplo.test/p/aB3dE6gH9j/mira';
-const textOf = (link: string) => new URL(link).searchParams.get('text');
+const encodedText = (link: string) => link.split('?text=')[1] ?? '';
+const textOf = (link: string) => decodeURIComponent(encodedText(link));
 
 describe('DET-A5: escribirle al vendedor', () => {
   const link = contactLink({
@@ -55,7 +56,7 @@ describe('títulos difíciles', () => {
   ])('%s llega igual y no agrega parámetros', (title) => {
     const link = ratingRequestLink({ title, url });
     expect(textOf(link)).toContain(`"${title}"`);
-    expect([...new URL(link).searchParams.keys()]).toEqual(['text']);
+    expect(encodedText(link)).not.toMatch(/[&#+]/);
   });
 
   it('un emoji cortado a la mitad no rompe el link', () => {
