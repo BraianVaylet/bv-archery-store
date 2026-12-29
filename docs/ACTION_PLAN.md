@@ -104,7 +104,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Listo cuando:** `pnpm dev` levanta web y API · el gate pasa · un import prohibido puesto a propósito hace fallar `pnpm lint`.
 
 ### `[~] INF-2` · CI y seguridad del repositorio · P0
-*2026-12-29: workflow, Dependabot y control del bundle listos. Faltan los ajustes del repositorio 👤 y ver el CI correr en GitHub.*
+*2026-12-29: workflow, Dependabot y control del bundle listos. El CI ya corrió en GitHub, en verde. Faltan los ajustes del repositorio 👤.*
 
 **Depende de:** `INF-1`.
 **Pasos:** gate en cada PR · acciones fijadas por SHA y `permissions: contents: read` · Dependabot con espera de 14 días · `pnpm audit --prod` · control de tamaño del JavaScript · 👤 proteger `main` exigiendo «Gate» y «Dependencias», y activar el reporte privado de vulnerabilidades y las actualizaciones de seguridad de Dependabot. El escaneo de secretos y el bloqueo al subirlos ya estaban activos.
@@ -114,7 +114,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 ### `[ ] INF-3` · Migraciones y banco de pruebas · P0
 **Depende de:** `INF-1`, `SH-1`. **Referencia:** [`MODELO_DE_DATOS.md`](MODELO_DE_DATOS.md).
 **Objetivo:** el esquema completo, con permisos y políticas, probado sobre PGlite.
-**Pasos:** migraciones por tema · `createTestDb()` que las aplica como en producción · `withUser` · fábricas de datos.
+**Pasos:** migraciones por tema, sin `reports` ni `moderation_log`, que van en `BE-13` · `createTestDb()` que las aplica como en producción · `withUser` · fábricas de datos.
 **Listo cuando:** hay un test permitido y uno denegado por tabla y rol · `anon` y `authenticated` no leen nada · un test compara cada `check` con su lista en `@bas/shared` · todos los triggers de §4 probados.
 
 ### `[ ] INF-4` · 👤 Configurar Supabase · P0
@@ -138,7 +138,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Pasos:** `GET /api/keepalive` · tarea interna cada 8 horas · workflow `17 9,21 * * *` con ejecución manual.
 **Listo cuando:** el workflow corrió solo una vez y `app.heartbeat` cambió · con la base caída termina en rojo · llamarlo 100 veces en un minuto escribe una sola.
 
-### `[ ] SH-1` · Catálogos, límites y errores · P0
+### `[x] SH-1` · Catálogos, límites y errores · P0
+*Cerrada el 2026-12-29. Los límites por IP y correo se definen en `BE-1`; los motivos de reporte, en `BE-13`.*
+
 **Depende de:** `INF-1`. **Referencia:** [`FUNCIONAL.md`](FUNCIONAL.md) §5, [`API.md`](API.md) §6. **Cubre:** FUN-A11, A16.
 **Listo cuando:** categorías, disciplinas, estados, manos, 24 provincias, límites, errores y nombre salen de `@bas/shared`, con código y etiqueta.
 
@@ -299,6 +301,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ### `[ ] BE-13` · Reportes y comando de moderación · P1
 **Depende de:** `BE-8`, `DEC-5`. **Cubre:** MOD-A2 a A6.
+**Pasos:** motivos de reporte en `@bas/shared` · migración de `reports` y `moderation_log` · endpoint · comando.
 **Listo cuando:** `pnpm moderar` lista, oculta y restaura, con motivo obligatorio · un vendedor no puede sacarse la marca · se guarda el HMAC de la IP, no la IP.
 
 ### `[ ] FE-11` · Reportar y páginas legales · P1

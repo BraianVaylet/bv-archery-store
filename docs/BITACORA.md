@@ -17,6 +17,23 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `SH-1` — Catálogos, límites y errores
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- Un catálogo es un objeto de código a texto. De ahí salen el tipo, la lista para validar y el orden en pantalla, sin repetir nada.
+- Un test compara catálogos y errores con las tablas de [`FUNCIONAL.md`](FUNCIONAL.md) §5 y [`API.md`](API.md) §6. Cambiar uno sin el otro hace fallar el gate.
+- Los errores cuyo texto depende de la pantalla llevan `null`: el tipo obliga a resolverlo donde se usan.
+- `10 MB` son 10 × 1024 × 1024 bytes, el valor más permisivo de los dos posibles.
+
+**Desvíos:** los límites de uso por IP y correo quedan para `BE-1`, donde se decide su forma. Los motivos de reporte esperan a `DEC-5`, así que sus tablas pasan de `INF-3` a `BE-13`.
+
+**Tests:** 9 nuevos, 67 en total.
+
+---
+
 ## 2026-12-29 · `INF-2` — CI y seguridad del repositorio
 
 **Autor:** Claude Code · **Estado:** parcial
@@ -30,7 +47,7 @@ Las secciones vacías se omiten.
 
 **Desvíos:** el PR de `INF-1` estaba apilado sobre el de documentación y se unió a esa rama cuando ya había pasado a `main`. `INF-1` llega a `main` con este PR. Desde ahora cada PR sale de `main`.
 
-**Tests:** 9 del control del bundle. El workflow todavía no corrió en GitHub.
+**Tests:** 9 del control del bundle. El workflow corrió en GitHub, en verde: 33 segundos el gate y 12 la revisión de dependencias.
 
 **Deuda:** faltan los ajustes del repositorio, que hace el autor. Hasta entonces, un PR en rojo se puede unir igual.
 
