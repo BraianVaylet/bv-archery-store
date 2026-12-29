@@ -67,12 +67,14 @@ La clave secreta de Supabase sí saltea RLS. Solo la usan `infra/supabaseAuth` e
 
 ## 7. Entrada y salida
 
-- Zod `.strict()` en cuerpo, query, ruta y cursor.
+- Zod estricto en cuerpo, ruta y cursor. La búsqueda es la excepción: lee solo los parámetros que conoce e ignora lo inválido (EXP, casos borde).
+- Las respuestas públicas pasan por su esquema, y un test revisa que ninguno tenga un campo para celular, correo o claves.
 - SQL con parámetros. Los nombres de columna para ordenar salen de una lista fija, nunca del pedido.
 - React escapa por defecto. `dangerouslySetInnerHTML` está prohibido por lint.
 - Los metadatos OG se insertan con una única función de escape, probada con `"`, `<`, `>`, `&` y `'`.
 - Los mensajes de WhatsApp se arman con `encodeURIComponent`.
-- Se quitan caracteres de control y de dirección de texto (`U+202E` y similares), que sirven para disfrazar nombres.
+- Se quitan caracteres de control, invisibles y de dirección de texto (`U+202E` y similares), que sirven para disfrazar nombres o dejarlos en blanco.
+- Zod corre con `jitless`: por defecto genera código con `new Function`, que la CSP bloquea.
 
 Cabeceras de todas las respuestas:
 

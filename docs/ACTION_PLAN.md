@@ -164,7 +164,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Depende de:** `SH-1`.
 **Listo cuando:** los tres mensajes de las specs 004 y 005 salen literales y bien codificados con comillas, `&`, emojis y saltos de línea · el slug de un título vacío o raro no rompe la ruta.
 
-### `[ ] SH-5` · Esquemas compartidos · P0
+### `[x] SH-5` · Esquemas compartidos · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `SH-2`, `SH-3`. **Referencia:** [`API.md`](API.md).
 **Listo cuando:** hay un esquema por entrada y salida · los campos desconocidos se rechazan · los caracteres invisibles se quitan · una salida pública no tiene un campo para el celular.
 

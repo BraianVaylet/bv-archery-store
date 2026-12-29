@@ -5,6 +5,8 @@
 export const LIMITS = {
   /** CTA-A1 */
   displayName: { min: 2, max: 40 },
+  /** El máximo de una dirección de correo (RFC 5321). */
+  email: { max: 254 },
   /** CTA-A2. El máximo es en bytes: bcrypt ignora lo que sigue. */
   password: { minLength: 8, maxBytes: 72 },
   /** CTA-A3, CTA-A7 */
@@ -20,6 +22,8 @@ export const LIMITS = {
     maxPixels: 50_000_000,
     unpublishedHours: 24,
   },
+  /** El identificador público de una publicación, en `/p/:shortId`. */
+  shortId: { length: 10 },
   /** PUB-A6 */
   title: { min: 5, max: 60 },
   /** PUB-A7 */

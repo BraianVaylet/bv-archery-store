@@ -19,7 +19,21 @@ Error:
 { "error": { "code": "VALIDATION", "fields": { "title": "TOO_SHORT" }, "requestId": "k3v9q1" } }
 ```
 
-La API manda códigos; los textos los pone el cliente.
+La API manda códigos; los textos los pone el cliente. En `fields`, la clave es la ruta del campo (`price.amount`, `extras.0.name`) y el valor, uno de estos:
+
+| Código | Cuándo |
+|---|---|
+| `REQUIRED` | Falta o está vacío |
+| `TOO_SHORT` | No llega al mínimo |
+| `TOO_LONG` | Pasa el máximo |
+| `TOO_MANY` | Más elementos que los permitidos |
+| `HAS_LINK` | Un enlace en el título |
+| `INVALID` | Otro valor no permitido |
+| `UNKNOWN` | El campo no existe |
+
+Los textos se limpian antes de validar y se guardan limpios. El largo se cuenta por carácter, como `char_length` en la base: un emoji cuenta uno.
+
+Las respuestas pasan por su esquema antes de salir. Un campo que no está en el contrato se descarta, aunque el repositorio lo haya traído.
 
 ## 2. Cuenta
 
@@ -45,11 +59,11 @@ La API manda códigos; los textos los pone el cliente.
 | `GET /api/brands` | No | Marcas con publicaciones activas y cantidad |
 | `POST /api/photos` | Sí | `multipart/form-data`, un archivo. `{ id, width, height }` |
 | `DELETE /api/photos/:id` | Dueño | Solo sin publicar |
-| `POST /api/listings` | Sí | 201. `photoIds` en orden; la primera es la portada |
+| `POST /api/listings` | Sí | 201 `{ id, shortId }`. `photoIds` en orden; la primera es la portada |
 | `GET /api/my/listings` | Sí | Incluye estado de la calificación |
 | `GET /api/my/contact` | Sí | `{ phone \| null }`: el de la última publicación propia (PUB-A11) |
 | `GET /api/my/listings/:id` | Dueño | Datos para editar, incluido el celular propio |
-| `PATCH /api/my/listings/:id` | Dueño | Solo activa |
+| `PATCH /api/my/listings/:id` | Dueño | Solo activa. Mismo cuerpo que al crear, completo |
 | `DELETE /api/my/listings/:id` | Dueño | |
 | `POST /api/my/listings/:id/sell` | Dueño | Devuelve `{ ratingUrl }`. Repetir devuelve lo mismo |
 | `POST /api/my/listings/:id/reopen` | Dueño | 409 `ALREADY_RATED` |

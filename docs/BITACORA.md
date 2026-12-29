@@ -17,6 +17,29 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `SH-5` — Esquemas compartidos
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- El largo se cuenta por carácter y no con `length`. Un título de tres emojis mide 6 para JavaScript y 3 para Postgres: pasaba la validación y explotaba en la base.
+- Las entradas rechazan campos desconocidos; las salidas los descartan. Si un repositorio trae de más un celular, se pierde en el camino en lugar de salir. Un test recorre todas las respuestas públicas buscando campos privados, y las nuevas entran solas.
+- Editar manda la publicación completa, con las mismas reglas que crear. Con un cuerpo parcial había que distinguir «no lo toqué» de «lo borré» en cada opcional.
+- La búsqueda no usa Zod: nunca da error y Explorar, que es la portada, no paga su peso. Los esquemas suman unos 30 kB comprimidos y van en una entrada aparte, para las pantallas con formularios.
+- El año máximo depende de la fecha, así que el esquema de una publicación recibe la hora. El paquete sigue sin reloj.
+
+**Desvíos**
+
+- [`SEGURIDAD.md`](SEGURIDAD.md) §7 pedía validación estricta también en la búsqueda; contradecía la spec 003, que pide ignorar lo inválido. Manda la spec.
+- Los reportes van en `BE-13` con sus motivos, y la forma del cursor en `BE-7`.
+
+**Tests:** 164 nuevos, 323 en total. El paquete armado para el navegador corrió con la generación de código prohibida, como con la CSP.
+
+**Deuda:** los emojis compuestos, como 👨‍👩‍👧, se separan, porque el carácter que los une es invisible.
+
+---
+
 ## 2026-12-29 · `SH-4` — Mensajes de WhatsApp y direcciones
 
 **Autor:** Claude Code · **Estado:** cerrada
