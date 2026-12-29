@@ -17,6 +17,20 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `SH-4` — Mensajes de WhatsApp y direcciones
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- Una publicación llamada «WhatsApp» va sin slug: `/p/:shortId/whatsapp` es la redirección al vendedor y el título no puede ocupar ese lugar.
+- Un título sin letras latinas también va sin slug. La publicación se busca por `shortId`; el resto de la dirección es decorativo.
+- Un emoji cortado a la mitad se reemplaza antes de codificar. Sin eso, `encodeURIComponent` tira un error y el botón no funciona.
+
+**Tests:** 19 nuevos, 159 en total.
+
+---
+
 ## 2026-12-29 · `SH-3` — Precios y fechas
 
 **Autor:** Claude Code · **Estado:** cerrada

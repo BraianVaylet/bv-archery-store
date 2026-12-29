@@ -65,6 +65,7 @@ packages/
     src/phone.ts          normalización de celulares argentinos
     src/money.ts          formato y lectura de precios
     src/dates.ts          fechas relativas, en hora de Argentina
+    src/paths.ts          dirección de una publicación
     src/whatsapp.ts       armado de links y mensajes
     src/errors.ts         códigos de error
     src/brand.ts          nombre de la app, un solo lugar
