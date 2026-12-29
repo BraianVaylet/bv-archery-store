@@ -1,8 +1,31 @@
+import type { Server } from 'node:http';
 import { serve } from '@hono/node-server';
 import { createApp } from './app.ts';
+import { readConfig } from './config.ts';
+import { createLogger } from './infra/logger.ts';
+import { closeGracefully } from './shutdown.ts';
 
-const port = Number(process.env.PORT ?? 3000);
+/** Railway espera unos segundos entre `SIGTERM` y cortar el proceso. */
+const SHUTDOWN_MS = 8000;
 
-serve({ fetch: createApp().fetch, port }, () => {
-  console.log(`API en http://localhost:${port}`);
+const config = readConfig(process.env);
+const logger = createLogger(config.logLevel);
+
+// Sin esto, Node imprime el error crudo, sin tachar nada.
+process.on('uncaughtException', (err) => {
+  logger.fatal({ err }, 'error fuera de un pedido');
+  process.exit(1);
 });
+
+const app = createApp({ appUrl: config.appUrl, logger });
+const server = serve({ fetch: app.fetch, port: config.port }, () => {
+  logger.info({ port: config.port }, 'API lista');
+}) as Server;
+
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+  process.once(signal, async () => {
+    logger.info({ signal }, 'apagando');
+    const finished = await closeGracefully(server, SHUTDOWN_MS);
+    process.exit(finished ? 0 : 1);
+  });
+}

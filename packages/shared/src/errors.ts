@@ -55,3 +55,17 @@ export const FIELD_CODES = [
   'UNKNOWN',
 ] as const;
 export type FieldCode = (typeof FIELD_CODES)[number];
+
+/** Un error previsto. El servicio lo levanta y la API lo traduce a su estado y su código. */
+export class AppError extends Error {
+  readonly code: ErrorCode;
+  /** Solo en `VALIDATION`. */
+  readonly fields: Record<string, FieldCode> | undefined;
+
+  constructor(code: ErrorCode, fields?: Record<string, FieldCode>) {
+    super(code);
+    this.name = 'AppError';
+    this.code = code;
+    this.fields = fields;
+  }
+}

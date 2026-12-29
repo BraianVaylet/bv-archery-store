@@ -17,7 +17,7 @@ El plan gratuito permite dos proyectos activos por cuenta: uno para cada uno.
 
 ## 2. Variables
 
-La lista vive en [`.env.example`](../.env.example), sin valores. La API las valida al arrancar y se niega a iniciar si falta alguna.
+La lista vive en [`.env.example`](../.env.example), sin valores. La API las valida al arrancar y se niega a iniciar si falta alguna de las que ya usa. En tu máquina, `pnpm dev` toma los valores de `.env.example` y, si existe, los de `.env` encima.
 
 | Variable | Secreta | Para |
 |---|---|---|
