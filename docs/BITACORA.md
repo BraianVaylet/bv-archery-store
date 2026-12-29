@@ -17,6 +17,25 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `UI-3` — Diana y logo
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- En la entrada, los controles son cinco radios nativos y los aros son sus `<label>`. Tocar la diana y usar el teclado cambian el mismo valor sin código que los sincronice.
+- Los íconos se generan con `pnpm iconos` desde los radios del logo y los tokens. Un test compara cada píxel: si cambia el logo y no el ícono, falla. Sin dependencias nuevas: el PNG se arma con `node:zlib`.
+- El ícono de la pantalla de inicio va opaco sobre blanco, porque iOS pinta de negro lo transparente.
+- El promedio se redondea en `@bas/shared` y siempre lleva un decimal: «5,0», no «5».
+
+**Desvíos:** `DISENO.md` pedía una variante para fondo oscuro. En la maqueta es la misma que sobre blanco, así que quedaron tres tonos de logo.
+
+**Tests:** 29 nuevos, 627 en total. En el navegador, a 320 px: cada aro elige su puntaje, flechas, foco visible y axe con contraste. axe pide revisar a mano que cada radio tenga dos `<label>`; el nombre lo da `aria-label`, que manda sobre los dos.
+
+**Deuda:** falta ver los íconos en un iPhone y un Android, en `INF-6`.
+
+---
+
 ## 2026-12-29 · `UI-2` — Componentes base
 
 **Autor:** Claude Code · **Estado:** cerrada

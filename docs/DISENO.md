@@ -103,7 +103,8 @@ Se ven todos juntos en `/gallery.html` con `pnpm dev`. Esa página no va en el b
 | `Form` | Si falla, lleva el foco al primer campo con error y lo anuncia |
 | `Field` | Etiqueta visible siempre, ayuda, error asociado y caracteres que quedan |
 | `Chip` | Botón con `aria-pressed`: tocar el elegido lo quita. Radio solo si siempre hay uno elegido, como la moneda. Elegido: celeste, borde de 1,5 px y tilde |
-| `Diana` | SVG de 5 anillos. Variantes: logo, calificación, progreso, entrada |
+| `Logo`, `Rating`, `ProgressDiana` | La diana en SVG de 5 anillos: logo, calificación y progreso. Se completa de afuera hacia el centro y el dato siempre va escrito al lado |
+| `RatingInput` | La diana como entrada |
 | `ListingCard` | Toda la tarjeta es un solo link, con el título como nombre accesible |
 | `PhotoGallery`, `PhotoUploader` | Reordenar con arrastre y con botones «Mover antes» y «Mover después» |
 | `SellerSummary` | Diana, promedio, cantidad, publicaciones y ventas |
@@ -112,7 +113,7 @@ Se ven todos juntos en `/gallery.html` con `pnpm dev`. Esa página no va en el b
 | `Skeleton`, `EmptyState`, `ErrorState` | Los tres estados que toda pantalla define |
 | `Toast` | Confirmaciones, en una región `role="status"`. Nunca para errores que haya que corregir |
 
-**La diana como logo:** `viewBox` de 48, círculos concéntricos de radio 24 cyan, 19 blanco, 14 tinta, 9 cyan y 4 blanco. Hay variantes sobre fondo oscuro, sobre cyan y de un solo color.
+**La diana como logo:** `viewBox` de 48, círculos concéntricos de radio 24 cyan, 19 blanco, 14 tinta, 9 cyan y 4 blanco. Sobre fondo oscuro es igual; hay variantes sobre cyan y de un solo color. Los íconos de la pestaña y de la pantalla de inicio salen de los mismos radios y tokens: si cambian, `pnpm iconos`.
 
 **La diana como entrada de calificación:** mide 272 px. El 5 es el centro. Es la forma vistosa; los botones del 1 al 5 son la forma accesible y ambos cambian el mismo valor. Los botones forman un grupo de radio con nombre.
 

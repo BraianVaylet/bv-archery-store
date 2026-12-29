@@ -4,6 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { axeViolations } from '../test/axe.ts';
 import { Gallery } from './Gallery.tsx';
 
+/** Un grupo de radio es una sola parada: el elegido o, si no hay, el primero. */
+function isTabStop(control: HTMLElement, _: number, all: HTMLElement[]): boolean {
+  if (!(control instanceof HTMLInputElement) || control.type !== 'radio') return true;
+  const group = all.filter(
+    (other) => other instanceof HTMLInputElement && other.name === control.name,
+  );
+  return control === (group.find((radio) => radio.matches(':checked')) ?? group[0]);
+}
+
 describe('galería de componentes', () => {
   it('axe no encuentra nada', async () => {
     const { container } = render(<Gallery />);
@@ -22,10 +31,8 @@ describe('galería de componentes', () => {
   it('FUN-A15: con Tab se llega a todos los controles', async () => {
     const { container } = render(<Gallery />);
     const controls = [
-      ...container.querySelectorAll<HTMLElement>(
-        'a[href], button, input:not([type=radio]), input:checked, select, textarea',
-      ),
-    ];
+      ...container.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea'),
+    ].filter(isTabStop);
     expect(controls.length).toBeGreaterThan(15);
     const reached = [];
     for (const _ of controls) {
