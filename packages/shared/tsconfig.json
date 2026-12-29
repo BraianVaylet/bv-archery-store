@@ -1,0 +1,5 @@
+{
+  // Sin tipos de Node ni del navegador: acá no hay I/O.
+  "extends": "../../tsconfig.base.json",
+  "include": ["src"]
+}

@@ -2,7 +2,7 @@
 
 Plataforma web para comprar y vender equipo de tiro con arco en Argentina, de arquero a arquero. Pensada primero para el celular.
 
-> **Estado:** documentación y plan listos. El desarrollo todavía no empezó.
+> **Estado:** en desarrollo, fase 1 de 7. Todavía no hay nada para usar.
 
 - **Vendé** en dos pasos: fotos, precio en pesos o dólares y tu WhatsApp.
 - **Encontrá** por categoría, disciplina, mano, estado, marca, precio y provincia.
@@ -12,6 +12,17 @@ Plataforma web para comprar y vender equipo de tiro con arco en Argentina, de ar
 ## Stack
 
 TypeScript · React y Vite · Hono sobre Node · Supabase (Postgres, Auth, archivos) · Railway · GitHub Actions
+
+## Correrlo
+
+Hace falta Node 24 y pnpm 11.
+
+```
+pnpm install
+pnpm dev
+```
+
+La web queda en `http://localhost:5173`.
 
 ## Por dónde empezar
 

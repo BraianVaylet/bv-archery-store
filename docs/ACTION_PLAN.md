@@ -12,7 +12,7 @@ Tareas en orden, cada una pensada para una sesión de trabajo. Se cierran con `/
 - **✍️** tiene una parte marcada para que la escriba el autor.
 - **Cubre** lista los criterios de las specs que la tarea deja probados.
 - Todas incluyen, sin repetirlo: tests primero, gate en verde y documentos al día.
-- Se toma la primera tarea sin marcar cuyas dependencias estén hechas. Una por rama.
+- Se toma la primera tarea sin marcar cuyas dependencias estén hechas. Una por rama, siempre con base en `main`: un PR apilado puede terminar unido a una rama que ya no llega a `main`.
 
 ## Vista general
 
@@ -95,15 +95,20 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ## Fase 1 — Fundaciones
 
-### `[ ] INF-1` · Monorepo · P0
+### `[x] INF-1` · Monorepo · P0
+*Cerrada el 2026-12-29. Playwright pasó a `UI-4`, la primera tarea con algo para recorrer.*
+
 **Objetivo:** los tres paquetes compilan, se prueban y se levantan con un comando.
 **Referencia:** [`ARQUITECTURA.md`](ARQUITECTURA.md) §2 y §3, [`TESTING.md`](TESTING.md) §6.
 **Pasos:** workspaces de pnpm con `minimumReleaseAge: 20160` · TypeScript `strict` y `noUncheckedIndexedAccess` · Biome · Vitest · `pnpm capas` con la regla de [`ARQUITECTURA.md`](ARQUITECTURA.md) §4.
 **Listo cuando:** `pnpm dev` levanta web y API · el gate pasa · un import prohibido puesto a propósito hace fallar `pnpm lint`.
 
-### `[ ] INF-2` · CI y seguridad del repositorio · P0
+### `[~] INF-2` · CI y seguridad del repositorio · P0
+*2026-12-29: workflow, Dependabot y control del bundle listos. Faltan los ajustes del repositorio 👤 y ver el CI correr en GitHub.*
+
 **Depende de:** `INF-1`.
-**Pasos:** gate en cada PR · acciones fijadas por SHA y `permissions: contents: read` · Dependabot con espera de 14 días · `pnpm audit --prod` · control de tamaño del JavaScript · 👤 proteger `main`, y activar escaneo de secretos, bloqueo al subirlos y reporte privado de vulnerabilidades.
+**Pasos:** gate en cada PR · acciones fijadas por SHA y `permissions: contents: read` · Dependabot con espera de 14 días · `pnpm audit --prod` · control de tamaño del JavaScript · 👤 proteger `main` exigiendo «Gate» y «Dependencias», y activar el reporte privado de vulnerabilidades y las actualizaciones de seguridad de Dependabot. El escaneo de secretos y el bloqueo al subirlos ya estaban activos.
+**Orden:** la protección de `main` va después de unir este PR, que es el que trae el workflow.
 **Listo cuando:** un PR con un test roto no se puede unir.
 
 ### `[ ] INF-3` · Migraciones y banco de pruebas · P0
@@ -125,6 +130,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 ### `[ ] INF-6` · Contenedor y primer despliegue · P0
 **Depende de:** `INF-2`, `INF-4`, `INF-5`, `UI-1`. 👤 carga las variables en Railway.
 **Pasos:** imagen en etapas, sin root y con base fijada por digest · la API sirve la SPA · control de salud.
+**Cuidado:** Node ejecuta el TypeScript de la API sin compilar, pero no el que está dentro de `node_modules`. La imagen copia `packages/` con sus enlaces; `pnpm deploy` no sirve acá.
 **Listo cuando:** la dirección pública responde, con las cabeceras de §7 verificadas desde afuera.
 
 ### `[ ] INF-7` · Mantener la base despierta · P0
@@ -169,6 +175,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ### `[ ] UI-4` · Navegación y cliente de la API · P0
 **Depende de:** `UI-2`, `UI-3`, `SH-5`. **Cubre:** FUN-A1 a A6, A8, A10, A14.
+**Pasos:** además de lo visible, sumar Playwright con axe y `pnpm test:e2e`, en local y en CI.
 **Listo cuando:** las rutas de la [spec 000](../specs/000-fundaciones/spec.md) existen con contenido provisorio · el destino de vuelta rechaza los casos de [`TESTING.md`](TESTING.md) §4 · a 320 px no hay scroll horizontal.
 
 ---

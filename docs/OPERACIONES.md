@@ -118,6 +118,12 @@ Los logs de Supabase duran un día en el plan gratuito. Los propios quedan en Ra
 1. Nadie nuevo puede registrarse; los que ya tienen cuenta ingresan igual.
 2. Revisar si son registros falsos. Si lo son, activar el control antirrobots (`BL-1`).
 
+**Hay un arreglo de seguridad urgente en una dependencia**
+1. Dependabot abre el PR sin esperar los 14 días, pero la instalación lo rechaza por la misma regla.
+2. Leer el aviso y confirmar que la versión es la que lo corrige.
+3. Agregar `paquete@versión`, exacta, en `minimumReleaseAgeExclude` de `pnpm-workspace.yaml`, en ese mismo PR.
+4. Quitar la excepción cuando la versión cumpla los 14 días.
+
 **Subió algo que no debe estar**
 1. `pnpm moderar ocultar <shortId> --motivo "…"`.
 2. Responder a quien avisó, si dejó contacto.

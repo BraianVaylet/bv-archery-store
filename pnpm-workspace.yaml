@@ -1,0 +1,15 @@
+packages:
+  - "packages/*"
+
+# Ninguna versión con menos de 14 días publicada (constitución, artículo VIII).
+minimumReleaseAge: 20160
+minimumReleaseAgeStrict: true
+
+# Versiones exactas en package.json, sin ^.
+savePrefix: ""
+
+# Lo que usan varios paquetes se fija una sola vez.
+catalog:
+  "@types/node": 24.19.5
+  typescript: 7.0.2
+  vitest: 5.1.2
