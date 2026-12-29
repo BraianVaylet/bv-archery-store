@@ -1,0 +1,186 @@
+import { CONDITIONS, DISCIPLINES, LIMITS, PROVINCES, textLength } from '@bas/shared';
+import { type ReactNode, useState } from 'react';
+import { Button } from '../components/Button.tsx';
+import { buttonStyle } from '../components/buttonStyle.ts';
+import { ChipGroup, ChipRadios } from '../components/Chip.tsx';
+import { Dialog, initialFocus } from '../components/Dialog.tsx';
+import { Field } from '../components/Field.tsx';
+import { Form } from '../components/Form.tsx';
+import { EmptyState, ErrorState, LoadingState, Skeleton } from '../components/States.tsx';
+import { ToastProvider, useToast } from '../components/Toast.tsx';
+
+/** Todos los componentes juntos, en `/gallery.html` con `pnpm dev`. No va en el build. */
+
+const options = <T extends string>(catalog: Readonly<Record<T, string>>) =>
+  (Object.entries(catalog) as [T, string][]).map(([value, label]) => ({ value, label }));
+
+const Section = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className="flex flex-col gap-4 border-line border-t py-8">
+    <h2 className="font-bold font-display text-heading">{title}</h2>
+    {children}
+  </section>
+);
+
+function Buttons() {
+  const [pending, setPending] = useState(false);
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Button pending={pending} onClick={() => setPending(true)}>
+        Publicar
+      </Button>
+      <Button variant="secondary" onClick={() => setPending(false)}>
+        Frenar
+      </Button>
+      <Button variant="text">Limpiar</Button>
+      <a href="#campos" className={buttonStyle('secondary')}>
+        Ir a los campos
+      </a>
+    </div>
+  );
+}
+
+function Fields() {
+  const [title, setTitle] = useState('');
+  const [errors, setErrors] = useState<{ title: string; province: string } | null>(null);
+  return (
+    <Form
+      errors={errors}
+      onSubmit={() =>
+        setErrors({ title: 'Escribí al menos 5 caracteres.', province: 'Elegí una provincia.' })
+      }
+      className="flex flex-col gap-6"
+    >
+      <Field
+        label="Título"
+        help="Qué es, marca y modelo."
+        remaining={LIMITS.title.max - textLength(title)}
+        error={errors?.title}
+      >
+        {(control) => (
+          <input {...control} value={title} onChange={(event) => setTitle(event.target.value)} />
+        )}
+      </Field>
+      <Field label="Descripción">
+        {(control) => (
+          <textarea
+            {...control}
+            rows={4}
+            placeholder="Cuánto uso tiene, qué incluye y cómo la entregás"
+          />
+        )}
+      </Field>
+      <Field label="Provincia" error={errors?.province}>
+        {(control) => (
+          <select {...control} defaultValue="">
+            <option value="">Elegí una</option>
+            {options(PROVINCES).map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <Button type="submit">Enviar</Button>
+    </Form>
+  );
+}
+
+function Chips() {
+  const [disciplines, setDisciplines] = useState<string[]>([]);
+  const [condition, setCondition] = useState<string[]>([]);
+  const [currency, setCurrency] = useState('ARS');
+  return (
+    <>
+      <ChipGroup
+        label="Disciplina"
+        options={options(DISCIPLINES)}
+        value={disciplines}
+        onChange={setDisciplines}
+        multiple
+      />
+      <ChipGroup
+        label="Estado"
+        options={options(CONDITIONS)}
+        value={condition}
+        onChange={setCondition}
+      />
+      <ChipRadios
+        label="Moneda"
+        options={[
+          { value: 'ARS', label: '$ Pesos' },
+          { value: 'USD', label: 'US$ Dólares' },
+        ]}
+        value={currency}
+        onChange={setCurrency}
+      />
+    </>
+  );
+}
+
+function Dialogs() {
+  const [open, setOpen] = useState(false);
+  const toast = useToast();
+  const remove = () => {
+    setOpen(false);
+    toast('Publicación borrada');
+  };
+  return (
+    <>
+      <Button variant="danger" onClick={() => setOpen(true)}>
+        Borrar publicación
+      </Button>
+      <Button variant="secondary" onClick={() => toast('Link copiado')}>
+        Copiar link
+      </Button>
+      <Dialog open={open} title="¿Borrar esta publicación?" onClose={() => setOpen(false)}>
+        <p>No se puede deshacer.</p>
+        <Button variant="danger" onClick={remove}>
+          Borrar
+        </Button>
+        <Button variant="secondary" ref={initialFocus} onClick={() => setOpen(false)}>
+          Cancelar
+        </Button>
+      </Dialog>
+    </>
+  );
+}
+
+export function Gallery() {
+  return (
+    <ToastProvider>
+      <main className="mx-auto max-w-phone p-4">
+        <h1 className="pb-8 font-display font-extrabold text-title">Galería de componentes</h1>
+        <Section title="Botones">
+          <Buttons />
+        </Section>
+        <div id="campos" />
+        <Section title="Campos">
+          <Fields />
+        </Section>
+        <Section title="Chips">
+          <Chips />
+        </Section>
+        <Section title="Diálogo y aviso">
+          <Dialogs />
+        </Section>
+        <Section title="Carga">
+          <LoadingState label="Cargando publicaciones">
+            <div className="grid grid-cols-2 gap-3">
+              <Skeleton className="aspect-square" />
+              <Skeleton className="aspect-square" />
+            </div>
+          </LoadingState>
+        </Section>
+        <Section title="Vacío">
+          <EmptyState title="Todavía no hay publicaciones." action={<Button>Vender</Button>}>
+            Sé el primero en vender.
+          </EmptyState>
+        </Section>
+        <Section title="Error">
+          <ErrorState reference="k3v9q1" onRetry={() => {}} />
+        </Section>
+      </main>
+    </ToastProvider>
+  );
+}

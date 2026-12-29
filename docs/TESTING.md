@@ -21,6 +21,7 @@
 - Reloj y azar se inyectan. Ningún test depende de la hora ni espera con `sleep`.
 - Supabase Auth, Storage y el servicio de contraseñas filtradas se reemplazan en el borde (`infra/`). La base **no** se reemplaza nunca.
 - Interfaz: se busca por rol y nombre accesible. `data-testid` solo si no hay otra forma.
+- jsdom no implementa `<dialog>` ni calcula estilos: el foco real y el contraste se prueban en el navegador.
 - Datos con fábricas (`buildListing({ status: 'sold' })`), sin nombres ni celulares reales.
 
 ## 3. Aislamiento entre usuarios

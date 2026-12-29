@@ -44,11 +44,11 @@ Las medidas que acompañan al texto van en `rem`, para que crezcan con él.
 
 | Medida | Valor | Uso |
 |---|---|---|
-| `--radius-box` | `14px` | Campo de varias líneas, miniatura |
+| `--radius-box` | `14px` | Campos y miniaturas |
 | `--radius-photo` | `18px` | Fotos |
 | `--radius-card` | `20px` | Tarjetas y bloques |
 | `--radius-dialog` | `24px` | Diálogos |
-| `--radius-pill` | `999px` | Botones, chips y campos de una línea |
+| `--radius-pill` | `999px` | Botones, chips y buscador |
 | `--spacing-control` | `2.75rem` | Alto mínimo de chips y controles: 44 |
 | `--spacing-button` | `3.25rem` | Alto mínimo de botones: 52 |
 | `--container-phone` | `30rem` | Ancho del contenido en celular: 480 |
@@ -84,6 +84,7 @@ Calculado con la fórmula de WCAG 2.2 sobre los valores de arriba.
 |---|---|---|---|
 | Título de pantalla | `--text-title` | 26–34 | 48–52 |
 | Precio en la publicación | `--text-price` | 26 | 34 |
+| Título de sección o de diálogo | `--text-heading` | 21 | 21 |
 | Cuerpo y campos | `--text-body` | 16 | 16 |
 | Secundario | `--text-secondary` | 14 | 14 |
 | Etiqueta mínima | `--text-label` | 12 | 12 |
@@ -94,11 +95,14 @@ Los campos no bajan de 16 px: con menos, Safari hace zoom al enfocarlos.
 
 ## 5. Componentes
 
+Se ven todos juntos en `/gallery.html` con `pnpm dev`. Esa página no va en el build.
+
 | Componente | Notas |
 |---|---|
 | `Button` | Principal (cyan), secundario (borde), texto, peligro. Con estado «en curso» |
-| `Field` | Etiqueta visible siempre, ayuda, error asociado y contador |
-| `Chip` | Botón con `aria-pressed`, o radio si es de un solo valor. Elegido: celeste, borde de 1,5 px y tilde |
+| `Form` | Si falla, lleva el foco al primer campo con error y lo anuncia |
+| `Field` | Etiqueta visible siempre, ayuda, error asociado y caracteres que quedan |
+| `Chip` | Botón con `aria-pressed`: tocar el elegido lo quita. Radio solo si siempre hay uno elegido, como la moneda. Elegido: celeste, borde de 1,5 px y tilde |
 | `Diana` | SVG de 5 anillos. Variantes: logo, calificación, progreso, entrada |
 | `ListingCard` | Toda la tarjeta es un solo link, con el título como nombre accesible |
 | `PhotoGallery`, `PhotoUploader` | Reordenar con arrastre y con botones «Mover antes» y «Mover después» |
