@@ -281,7 +281,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Depende de:** `BE-7`, `UI-4`. **Cubre:** EXP-A1, A3, A6, A12, A14 a A17.
 **Listo cuando:** «Atrás» vuelve al mismo punto con los mismos filtros · una respuesta vieja no pisa a una nueva · las fotos no mueven la página al cargar.
 
-### `[ ] FE-6` · Filtros · P0
+### `[x] FE-6` · Filtros · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `FE-5`. **Cubre:** EXP-A8 a A11, A13.
 **Listo cuando:** la cantidad del botón se actualiza al tocar · el aviso de la otra moneda cambia con un toque · se puede compartir la dirección filtrada.
 

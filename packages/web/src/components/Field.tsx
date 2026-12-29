@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from 'react';
 import { AlertIcon } from './icons.tsx';
 
-interface ControlProps {
+export interface ControlProps {
   id: string;
   className: string;
   'aria-invalid': boolean;

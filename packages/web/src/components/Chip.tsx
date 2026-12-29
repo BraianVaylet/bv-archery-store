@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from 'react';
 import { CheckIcon } from './icons.tsx';
 
-interface Option<T extends string> {
+export interface Option<T extends string> {
   value: T;
   label: string;
 }
@@ -29,6 +29,8 @@ interface ChipGroupProps<T extends string> extends GroupProps<T> {
   value: readonly T[];
   onChange: (value: T[]) => void;
   multiple?: boolean;
+  /** Después de las opciones, como «Ver todas». */
+  children?: ReactNode;
 }
 
 /** Opciones que se pueden dejar sin elegir: tocar la elegida la quita. */
@@ -38,6 +40,7 @@ export function ChipGroup<T extends string>({
   value,
   onChange,
   multiple = false,
+  children,
 }: ChipGroupProps<T>) {
   const toggle = (toggled: T) => {
     const isOn = (option: T) =>
@@ -62,6 +65,7 @@ export function ChipGroup<T extends string>({
           </button>
         );
       })}
+      {children}
     </Group>
   );
 }

@@ -17,6 +17,38 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `FE-6` — Filtros
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- En el celular lo elegido vive en la dirección de `/filtros` y pasa a la lista recién al aplicar. Cerrar no tiene nada que deshacer, y esa dirección también se puede compartir.
+- Cada toque en esa pantalla reemplaza al anterior en el historial. «Atrás» sale de los filtros; no deshace de a uno. En el panel de escritorio, donde el efecto es inmediato, sí deshace.
+- «Ver en dólares» borra el rango. La cuenta del aviso no lo mira, y con él puesto no aparecerían las que se anuncian.
+- «Limpiar» deja la búsqueda y el orden: no son filtros.
+- «Ambos» no se ofrece en «Mano»: esas publicaciones ya vienen con «Diestro» y con «Zurdo».
+- «Desde» y «Hasta» se intercambian recién al salir de los dos. Antes, cambiaría el número que se está por corregir.
+- Las marcas van últimas y ordenadas por cantidad. Es la única lista que se baja, y al llegar no mueve a las demás.
+
+**Desvíos**
+
+- El encabezado de Filtros no queda fijo, a diferencia de la maqueta.
+- El panel aparece desde 1024 px. Entre 768 y 1023 se usa la pantalla del celular: con el panel quedaría una sola columna de fotos cómoda.
+
+**Fallas encontradas**
+
+- Con el dedo, escribir un precio y tocar enseguida «Ver N publicaciones» perdía el precio. Salir del campo y tocar el botón pasan antes de que React vuelva a dibujar, así que el segundo cambio partía de una dirección vieja. Ahora `useSearch` guarda la última que escribió.
+- Un link abierto en la misma pestaña empezaba en el punto donde había quedado la página anterior. Venía de `UI-4`: el enrutador usa la misma clave para toda página recién abierta.
+
+**Tests:** 43 más, 881 en total, y 86 en el navegador. Queda sin probar con marcas y publicaciones reales.
+
+**Deuda**
+
+- El JavaScript inicial quedó en 122,7 kB de 130. `FE-7` tiene que cargarse aparte.
+
+---
+
 ## 2026-12-29 · `FE-5` — Explorar
 
 **Autor:** Claude Code · **Estado:** cerrada

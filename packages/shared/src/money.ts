@@ -14,9 +14,12 @@ const THOUSANDS = new Intl.NumberFormat('es-AR', {
   useGrouping: 'always',
 });
 
+/** `1.234`. También para cantidades que no son dinero. */
+export const formatNumber = (value: number): string => THOUSANDS.format(value);
+
 /** `$ 285.000`, `US$ 350`. */
 export const formatPrice = ({ amount, currency }: Price): string =>
-  `${SYMBOLS[currency]} ${THOUSANDS.format(amount)}`;
+  `${SYMBOLS[currency]} ${formatNumber(amount)}`;
 
 const PRICE =
   /^(?<before>US\$|U\$S|U\$D|USD|ARS|\$)?\s*(?<whole>\d{1,3}(?:\.\d{3})+|\d+)(?:,0{1,2})?\s*(?<after>US\$|U\$S|U\$D|USD|ARS)?$/i;
