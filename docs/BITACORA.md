@@ -17,6 +17,24 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `INF-5` — Esqueleto de la API
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- Los logs se tachan sobre la línea terminada y no campo por campo. Así no importa si un correo vino en un mensaje de error o en un objeto que nadie previó.
+- El log anota `/api/rating-links/:token`, no la dirección. Ahí viajan los links de calificación y lo que la gente busca.
+- Cada variable de entorno se vuelve obligatoria en la tarea que la usa. Exigirlas todas hoy obligaba a inventar claves para levantar la app.
+- `pnpm dev` usa `.env.example` de base: funciona recién clonado. En producción no hay valores por defecto para lo que importa.
+- Un cuerpo JSON de más de 64 kB se corta. No estaba en los documentos; ninguna publicación llega a 20.
+
+**Tests:** 51 nuevos, 495 en total. Además se levantó el servidor real y se probaron cabeceras, origen ajeno, señal de apagado y error fuera de un pedido.
+
+**Deuda:** la señal se probó emitiéndola dentro del proceso, porque Windows no la entrega. Se confirma en el contenedor, en `INF-6`. El log todavía no lleva la IP con hash: depende de `SPK-1` y quedó anotado en `BE-1`.
+
+---
+
 ## 2026-12-29 · `INF-3` — Migraciones y banco de pruebas
 
 **Autor:** Claude Code · **Estado:** cerrada

@@ -3,6 +3,9 @@
  * Los límites de uso por IP o correo son de la API y se suman en BE-1.
  */
 export const LIMITS = {
+  /** Cuerpo JSON de un pedido. La publicación más larga posible no llega a 20 kB. */
+  request: { maxJsonBytes: 64 * 1024 },
+
   /** CTA-A1 */
   displayName: { min: 2, max: 40 },
   /** El máximo de una dirección de correo (RFC 5321). */

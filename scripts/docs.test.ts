@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SECURITY_HEADERS } from '../packages/api/src/middleware/headers.ts';
 import {
   CATEGORIES,
   CONDITIONS,
@@ -75,5 +76,20 @@ describe('specs/006-calificaciones', () => {
   it('CAL-A6: los puntajes tienen los nombres de la spec', () => {
     const spec = readFileSync('specs/006-calificaciones/spec.md', 'utf8');
     expect(spec).toContain(`botones del 1 al 5: ${Object.values(SCORES).join(', ')}.`);
+  });
+});
+
+describe('docs/SEGURIDAD.md §7', () => {
+  it('las cabeceras son las documentadas', () => {
+    const [, block = ''] = section('docs/SEGURIDAD.md', '7.').split('```');
+    const documented = block
+      .replace(/\n {2}/g, ' ')
+      .trim()
+      .split('\n')
+      .map((line) => {
+        const [name = '', ...value] = line.split(': ');
+        return [name, value.join(': ')];
+      });
+    expect(SECURITY_HEADERS).toEqual(Object.fromEntries(documented));
   });
 });

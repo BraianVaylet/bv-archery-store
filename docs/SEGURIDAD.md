@@ -93,6 +93,10 @@ La cámara se abre desde el selector de archivos, que no necesita ese permiso.
 
 **CSRF:** `SameSite=Lax` más `Origin` obligatorio en todo lo que modifica. Ningún `GET` cambia datos de un usuario.
 
+**Logs:** cada pedido anota el patrón de la ruta, nunca la dirección. Antes de escribir, cada línea pasa por un filtro que tacha correos, celulares, sesiones, firmas y claves, estén donde estén. De los errores de Postgres no se guarda `detail`, que trae los valores de la fila.
+
+**Cuerpo:** hasta 64 kB. Las fotos tienen su propio tope (§6).
+
 ## 8. Límites de uso
 
 | Acción | Límite | Clave |

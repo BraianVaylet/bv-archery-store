@@ -124,7 +124,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Pasos:** apagar la Data API · migrar `dev` y `prod` · poner contraseña a `app_api` · crear el bucket privado · confirmar correo obligatorio, códigos de 6 dígitos y 15 minutos de validez · activar el reenvío de IP · deshabilitar las claves `anon` y `service_role` antiguas.
 **Listo cuando:** la lista está repetida en los dos proyectos y `pnpm test:supabase` pasa contra `dev`.
 
-### `[ ] INF-5` · Esqueleto de la API · P0
+### `[x] INF-5` · Esqueleto de la API · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `INF-1`, `SH-1`. **Referencia:** [`SEGURIDAD.md`](SEGURIDAD.md) §7, [`API.md`](API.md) §1 y §6.
 **Pasos:** configuración validada al arrancar · cabeceras · control de `Origin` · errores con código y `requestId` · logs que tachan datos sensibles · `/api/health` · apagado ordenado.
 **Listo cuando:** falta una variable y no arranca · un `POST` de otro origen da 403 · un error inesperado no filtra detalles · un test busca correo, celular, cookie y token en los logs y no los encuentra.
@@ -196,6 +198,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ### `[ ] BE-1` · Límites de uso · P0
 **Depende de:** `INF-5`, `SPK-1`. **Referencia:** [`SEGURIDAD.md`](SEGURIDAD.md) §8.
+**Pasos:** además de los límites, sumar al log la IP con hash: hace falta para el incidente «juntan celulares» de [`OPERACIONES.md`](OPERACIONES.md) §8.
 **Listo cuando:** los límites salen de `limits.ts` · una cabecera de IP inventada no los esquiva · la memoria que usan tiene un tope.
 
 ### `[ ] BE-2` · Sesiones · P0
@@ -226,7 +229,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ### `[ ] BE-5` · Fotos · P0
 **Depende de:** `BE-2`, `INF-4`. **Referencia:** [ADR-004](adr/004-fotos-por-la-api.md), [`SEGURIDAD.md`](SEGURIDAD.md) §6.
-**Pasos:** subir, procesar, guardar tres variantes, servir con caché, vaciar `storage_trash` y borrar las que quedaron sin publicar. Esto último necesita una función nueva: el job no tiene usuario y RLS no le muestra fotos ajenas.
+**Pasos:** subir, procesar, guardar tres variantes, servir con caché, vaciar `storage_trash` y borrar las que quedaron sin publicar. La ruta de subida queda afuera del tope de cuerpo de `INF-5`. Esto último necesita una función nueva: el job no tiene usuario y RLS no le muestra fotos ajenas.
 **Listo cuando:** pasan todos los casos de fotos de [`TESTING.md`](TESTING.md) §4 · una foto con GPS vuelve sin metadatos · la de una publicación borrada da 404 · la memoria no supera el límite del plan de Railway con cuatro subidas juntas.
 **Revisión:** `security-reviewer`.
 
