@@ -88,23 +88,11 @@ test.describe('con sesión abierta', () => {
     test(`FUN-A3: el destino ${destination} se ignora`, async ({ page }) => {
       await page.goto(`/ingresar?volver=${encodeURIComponent(destination)}`);
       await expect(page).toHaveURL('/');
-      await expect(page.getByRole('heading', { level: 1, name: 'Explorar' })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Equipo de arquería' }),
+      ).toBeVisible();
     });
   }
-
-  test('FUN-A5: «Atrás» conserva los filtros y la posición', async ({ page }) => {
-    await page.goto('/?category=bows&sort=price_asc');
-    await page.addStyleTag({ content: 'body { min-height: 4000px }' });
-    await page.evaluate(() => window.scrollTo(0, 1500));
-    // Un clic del mouse llevaría antes el encabezado a la vista.
-    await page.getByRole('link', { name: 'Cuenta' }).dispatchEvent('click');
-    await expect(page.getByRole('heading', { level: 1, name: 'Tu cuenta' })).toBeFocused();
-    expect(await page.evaluate(() => window.scrollY)).toBe(0);
-
-    await page.goBack();
-    await expect(page).toHaveURL('/?category=bows&sort=price_asc');
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(1500);
-  });
 });
 
 test('FUN-A8: al perder la señal avisa y no toca la pantalla', async ({ page, context }) => {

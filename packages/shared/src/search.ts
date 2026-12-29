@@ -46,6 +46,10 @@ const firstPrice = (values: string[]) =>
     .map(Number)
     .find((value) => value >= LIMITS.price.min) ?? null;
 
+/** El texto buscado como queda en la dirección, o nulo si no hay nada que buscar. */
+export const searchText = (typed: string): string | null =>
+  truncate(cleanLine(typed), LIMITS.search.queryMax).trim() || null;
+
 /**
  * Lee una búsqueda de la dirección. Sirve igual para el navegador y para la API:
  * `parseSearch((name) => params.getAll(name))`. Lo inválido se ignora, nunca da error.
@@ -64,7 +68,7 @@ export function parseSearch(valuesOf: (name: string) => string[]): Search {
     .filter((brand) => brand && textLength(brand) <= LIMITS.brand.max);
 
   return {
-    q: truncate(cleanLine(valuesOf('q')[0] ?? ''), LIMITS.search.queryMax).trim() || null,
+    q: searchText(valuesOf('q')[0] ?? ''),
     category: only(codesOf(CATEGORIES), valuesOf('category')),
     discipline: only(codesOf(DISCIPLINES), valuesOf('discipline')),
     condition: only(codesOf(CONDITIONS), valuesOf('condition')),
@@ -78,3 +82,11 @@ export function parseSearch(valuesOf: (name: string) => string[]): Search {
     cursor: valuesOf('cursor').find((value) => CURSOR.test(value)) ?? null,
   };
 }
+
+/** Lo contrario de `parseSearch`: pares para `URLSearchParams`, sin lo que no se eligió. */
+export const searchEntries = (search: Partial<Search>): [name: string, value: string][] =>
+  Object.entries(search).flatMap(([name, value]) =>
+    value === null || value === 'recent'
+      ? []
+      : [value].flat().map((item): [string, string] => [name, String(item)]),
+  );

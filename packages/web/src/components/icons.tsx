@@ -31,8 +31,8 @@ export const AlertIcon = ({ className }: { className?: string }) => (
   </Icon>
 );
 
-/** Los de la navegación, de 24 px y trazo más fino. */
-const NavIcon = ({
+/** Los de la navegación y las categorías, de 24 px y trazo más fino. */
+export const NavIcon = ({
   className = 'size-6',
   path,
 }: {
@@ -67,4 +67,12 @@ export const TagIcon = () => (
 
 export const UserIcon = () => (
   <NavIcon path="M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8M4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" />
+);
+
+export const SearchIcon = () => (
+  <NavIcon path="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16.2 16.2L21 21" />
+);
+
+export const FilterIcon = () => (
+  <NavIcon path="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M8 14.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5" />
 );

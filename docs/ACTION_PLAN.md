@@ -275,7 +275,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Listo cuando:** el chat se abre en Android, iPhone y escritorio · el pedido 21 en una hora se frena · el log no tiene el número · vendida vuelve a la publicación.
 **Revisión:** `security-reviewer`.
 
-### `[ ] FE-5` · Explorar · P0
+### `[x] FE-5` · Explorar · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `BE-7`, `UI-4`. **Cubre:** EXP-A1, A3, A6, A12, A14 a A17.
 **Listo cuando:** «Atrás» vuelve al mismo punto con los mismos filtros · una respuesta vieja no pisa a una nueva · las fotos no mueven la página al cargar.
 

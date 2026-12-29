@@ -7,37 +7,34 @@ import { App } from './App.tsx';
 import { createQueryClient } from './api/queryClient.ts';
 import { sessionQuery } from './api/session.ts';
 import { routes } from './routes.tsx';
+import { json, listingPage, openApp } from './test/app.tsx';
 
 const ANA = { id: '7b0c9a52-3f1e-4c55-9d3e-0a1b2c3d4e5f', displayName: 'Ana', email: 'ana@a.test' };
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const HOME = 'Equipo de arquería, de arquero a arquero';
 
-let fetch: ReturnType<typeof vi.fn<() => Promise<Response>>>;
+/** La sesión que se pida, y un sitio sin publicaciones. */
+const api = (user: typeof ANA | null) => async (path: string) =>
+  json(path.startsWith('/api/listings') ? listingPage([]) : { user });
+
+let fetch: ReturnType<typeof vi.fn<(path: string) => Promise<Response>>>;
 beforeEach(() => {
-  fetch = vi.fn(async () => json({ user: null }));
+  fetch = vi.fn(api(null));
   vi.stubGlobal('fetch', fetch);
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const signedIn = () => fetch.mockImplementation(async () => json({ user: ANA }));
+const signedIn = () => fetch.mockImplementation(api(ANA));
 
 const Broken = () => {
   throw new TypeError('listing.price is undefined');
 };
 
-function open(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  const queryClient = createQueryClient();
-  render(<App router={router} queryClient={queryClient} />);
-  const address = () => router.state.location.pathname + router.state.location.search;
-  return { router, queryClient, address };
-}
-
 const title = (name: string) => screen.findByRole('heading', { level: 1, name });
 
 describe('rutas de la spec 000', () => {
   it.each([
-    ['/', 'Explorar'],
+    ['/', HOME],
     ['/filtros', 'Filtros'],
     ['/p/k3v9q1zx0a', 'Publicación'],
     ['/p/k3v9q1zx0a/mira-shibuya', 'Publicación'],
@@ -50,7 +47,7 @@ describe('rutas de la spec 000', () => {
     ['/terminos', 'Términos'],
     ['/privacidad', 'Privacidad'],
   ])('%s se ve sin cuenta', async (path, heading) => {
-    open(path);
+    openApp(path);
     await title(heading);
   });
 
@@ -62,12 +59,12 @@ describe('rutas de la spec 000', () => {
     ['/cuenta', 'Tu cuenta'],
   ])('%s se ve con cuenta', async (path, heading) => {
     signedIn();
-    open(path);
+    openApp(path);
     await title(heading);
   });
 
   it('FUN-A16: el nombre sale de @bas/shared, en el encabezado y en la pestaña', async () => {
-    open('/terminos');
+    openApp('/terminos');
     await title('Términos');
     expect(document.title).toBe(`Términos · ${APP_NAME}`);
     screen.getByRole('link', { name: `${APP_NAME}, ir al inicio` });
@@ -76,8 +73,8 @@ describe('rutas de la spec 000', () => {
 
 describe('navegación', () => {
   it('FUN-A1: los mismos cuatro destinos en la barra y en el encabezado', async () => {
-    open('/');
-    await title('Explorar');
+    openApp('/');
+    await title(HOME);
     const navs = screen.getAllByRole('navigation', { name: 'Principal' });
     expect(navs).toHaveLength(2);
     for (const nav of navs) {
@@ -96,7 +93,7 @@ describe('navegación', () => {
 
   it('marca el destino actual, y «Explorar» solo en el inicio', async () => {
     signedIn();
-    open('/mis-ventas');
+    openApp('/mis-ventas');
     await title('Mis ventas');
     const current = screen
       .getAllByRole('link')
@@ -106,8 +103,8 @@ describe('navegación', () => {
 
   it('al cambiar de pantalla el foco va al título, y al entrar no se mueve', async () => {
     signedIn();
-    open('/');
-    await title('Explorar');
+    openApp('/');
+    await title(HOME);
     expect(document.activeElement).toBe(document.body);
     const [link] = screen.getAllByRole('link', { name: 'Cuenta' });
     if (link) await userEvent.click(link);
@@ -116,17 +113,17 @@ describe('navegación', () => {
   });
 
   it('FUN-A4: una ruta inexistente lo dice y ofrece ir a explorar', async () => {
-    const { address } = open('/no-existe/nada');
+    const { address } = openApp('/no-existe/nada');
     await title('No encontramos esta página');
     await userEvent.click(screen.getByRole('link', { name: 'Ir a explorar' }));
-    await title('Explorar');
+    await title(HOME);
     expect(address()).toBe('/');
   });
 });
 
 describe('rutas con cuenta', () => {
   it('FUN-A2: sin sesión lleva a ingresar y al terminar vuelve al destino', async () => {
-    const { address, queryClient, router } = open('/vender?paso=2');
+    const { address, queryClient, router } = openApp('/vender?paso=2');
     await title('Ingresar');
     expect(address()).toBe('/ingresar?volver=%2Fvender%3Fpaso%3D2');
 
@@ -139,14 +136,14 @@ describe('rutas con cuenta', () => {
 
   it('FUN-A3: un destino de afuera se ignora', async () => {
     signedIn();
-    const { address } = open('/ingresar?volver=//otro.com');
-    await title('Explorar');
+    const { address } = openApp('/ingresar?volver=//otro.com');
+    await title(HOME);
     expect(address()).toBe('/');
   });
 
   it('FUN-A6: mientras no sabe si hay sesión muestra que carga, no la pantalla', async () => {
     fetch.mockImplementation(() => new Promise(() => {}));
-    open('/cuenta');
+    openApp('/cuenta');
     await screen.findByText('Cargando');
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
     expect(document.title).toBe(APP_NAME);
@@ -157,7 +154,7 @@ describe('rutas con cuenta', () => {
       json({ error: { code: 'INTERNAL', requestId: 'k3v9q1' } }, 500),
     );
     signedIn();
-    open('/cuenta');
+    openApp('/cuenta');
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe('Algo salió mal. Probá de nuevo.Código: k3v9q1');
     expect(document.title).toBe(APP_NAME);
@@ -168,7 +165,7 @@ describe('rutas con cuenta', () => {
   it('FUN-A8: sin red lo dice, en vez de quedar cargando', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     fetch.mockRejectedValue(new TypeError('Failed to fetch'));
-    open('/cuenta');
+    openApp('/cuenta');
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe('Sin conexión. Revisá tu señal y probá de nuevo.');
     vi.restoreAllMocks();
@@ -176,7 +173,7 @@ describe('rutas con cuenta', () => {
 
   it('una sesión que venció durante una consulta pide ingresar', async () => {
     signedIn();
-    const { queryClient, address } = open('/mis-ventas');
+    const { queryClient, address } = openApp('/mis-ventas');
     await title('Mis ventas');
     fetch.mockImplementation(async () => json({ error: { code: 'UNAUTHENTICATED' } }, 401));
     await act(async () => {
@@ -194,8 +191,8 @@ describe('sin conexión', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('FUN-A8: avisa al perder la señal, sin tocar la pantalla, y se va al volver', async () => {
-    open('/');
-    const heading = await title('Explorar');
+    openApp('/');
+    const heading = await title(HOME);
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event('offline')));
     screen.getByText('Sin conexión. Revisá tu señal y probá de nuevo.');

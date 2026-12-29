@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 import { PageLoading } from './components/PageStates.tsx';
 import { GuestOnly, RequireSession } from './components/SessionGates.tsx';
 import { Shell } from './components/Shell.tsx';
+import { Explore } from './pages/Explore.tsx';
 import { NotFound } from './pages/NotFound.tsx';
 import { Provisional } from './pages/Provisional.tsx';
 import { RouteError } from './pages/RouteError.tsx';
@@ -16,7 +17,7 @@ export const routes: RouteObject[] = [
         ErrorBoundary: RouteError,
         HydrateFallback: PageLoading,
         children: [
-          { path: '/', element: <Provisional title="Explorar" /> },
+          { path: '/', Component: Explore },
           { path: '/filtros', element: <Provisional title="Filtros" /> },
           { path: '/p/:shortId/:slug?', element: <Provisional title="Publicación" /> },
           { path: '/vendedor/:sellerId', element: <Provisional title="Vendedor" /> },

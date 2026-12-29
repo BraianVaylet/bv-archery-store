@@ -1,12 +1,24 @@
-import { CONDITIONS, DISCIPLINES, LIMITS, PROVINCES, type Score, textLength } from '@bas/shared';
+import {
+  type Category,
+  CONDITIONS,
+  DISCIPLINES,
+  LIMITS,
+  PROVINCES,
+  type Score,
+  textLength,
+} from '@bas/shared';
 import { type ReactNode, useState } from 'react';
+import { MemoryRouter } from 'react-router';
+import type { Listing } from '../api/listings.ts';
 import { Button } from '../components/Button.tsx';
 import { buttonStyle } from '../components/buttonStyle.ts';
+import { CategoryStrip } from '../components/CategoryStrip.tsx';
 import { ChipGroup, ChipRadios } from '../components/Chip.tsx';
 import { Dialog, initialFocus } from '../components/Dialog.tsx';
 import { Logo, ProgressDiana, Rating } from '../components/Diana.tsx';
 import { Field } from '../components/Field.tsx';
 import { Form } from '../components/Form.tsx';
+import { ListingCard } from '../components/ListingCard.tsx';
 import { RatingInput } from '../components/RatingInput.tsx';
 import { EmptyState, ErrorState, LoadingState, Skeleton } from '../components/States.tsx';
 import { ToastProvider, useToast } from '../components/Toast.tsx';
@@ -173,6 +185,34 @@ function Dianas() {
   );
 }
 
+const LISTING: Listing = {
+  shortId: 'galeria001',
+  title: 'Mira Shibuya Ultima II RC',
+  price: { amount: 285_000, currency: 'ARS' },
+  condition: 'used',
+  province: 'B',
+  city: 'Bahía Blanca',
+  cover: { id: '3f1e9a52-7b0c-4c55-9d3e-0a1b2c3d4e5f', width: 1600, height: 1200 },
+  publishedAt: '2026-12-01T12:00:00.000Z',
+};
+
+function Listings() {
+  const [category, setCategory] = useState<Category[]>(['bows']);
+  return (
+    <MemoryRouter>
+      <CategoryStrip value={category} onChange={setCategory} />
+      <ul className="grid grid-cols-2 gap-3.5">
+        <ListingCard listing={LISTING} position={0} featured />
+        <ListingCard listing={{ ...LISTING, condition: null }} position={1} />
+        <ListingCard
+          listing={{ ...LISTING, price: { amount: 350, currency: 'USD' } }}
+          position={2}
+        />
+      </ul>
+    </MemoryRouter>
+  );
+}
+
 export function Gallery() {
   return (
     <ToastProvider>
@@ -193,6 +233,9 @@ export function Gallery() {
         </Section>
         <Section title="Diálogo y aviso">
           <Dialogs />
+        </Section>
+        <Section title="Categorías y tarjetas">
+          <Listings />
         </Section>
         <Section title="Carga">
           <LoadingState label="Cargando publicaciones">
