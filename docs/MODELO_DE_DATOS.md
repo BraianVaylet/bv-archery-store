@@ -71,7 +71,9 @@ create table app.moderation_log (
 | `listings (seller_id, status)`, `sales (seller_id)`, `ratings (seller_id, created_at desc)` | Mis ventas y perfil |
 | `sessions (user_id)`, `listing_photos (created_at) where listing_id is null` | Cierre de sesiones y limpieza |
 
-Con pocos cientos de filas Postgres va a ignorar varios. Se confirman con `explain` y datos de prueba en `BE-7`.
+Un test con 1.000 publicaciones comprueba que se usan los de la lista, los precios y la búsqueda. Los de errores de tipeo entran con más filas: hasta ahí, leer la tabla entera es más rápido.
+
+**RLS deja afuera a los índices de texto y de listas.** Postgres solo adelanta una condición a la política si su operador promete no revelar lo que ve (`leakproof`), y `@@`, `<%` y `&&` no lo prometen. Por eso la búsqueda va en una función y el de `disciplines` hoy no se usa.
 
 ## 3. Permisos
 
@@ -105,6 +107,7 @@ Son `security definer`, con `set search_path = ''` y ejecución revocada a `publ
 |---|---|---|
 | `session_create`, `session_resolve`, `session_revoke`, `session_revoke_all` | Usuario de una sesión, con su correo | 30 días sin uso, 90 en total |
 | `contact_for(short_id)` | Celular, nombre y título | Publicación activa y no oculta |
+| `search_listings(words, similarity)` | Identificadores | Solo publicaciones a la venta. El resto de los datos se lee aparte, con RLS |
 | `seller_stats(seller_id)` | Promedio, cantidad por puntaje, ventas, publicaciones | Nada privado |
 | `rating_link_info(sale_id)` | Vendedor, artículo y estado del link | No devuelve datos de la publicación. Si se cumplen varios estados, gana el primero: usado, vencido, propio |
 | `submit_rating(sale_id, score, comment)` | La calificación creada | Todo lo de §4 |

@@ -142,8 +142,9 @@ Las fotos borradas se encolan en `app.storage_trash` con un trigger y las elimin
 ## 8. Búsqueda
 
 - Columna `tsvector` generada, en español y sin acentos, con más peso para título, marca y modelo.
-- Trigramas sobre título y marca para tolerar errores de tipeo.
-- Paginado por cursor, no por número de página: con publicaciones nuevas entrando, el número repite y saltea.
+- Tienen que estar todas las palabras, en cualquier campo. Una que nadie escribió así se busca por parecido en título y marca, con trigramas. Así «arco» no trae «marco» y «shibuia» trae «Shibuya».
+- El texto se busca en `app.search_listings`, que devuelve solo identificadores. Los filtros y el orden quedan en el repositorio, con RLS ([`MODELO_DE_DATOS.md`](MODELO_DE_DATOS.md) §3).
+- Paginado por cursor, no por número de página: con publicaciones nuevas entrando, el número repite y saltea. El cursor guarda la fecha con microsegundos: con los milisegundos de JavaScript se saltearían dos publicaciones del mismo instante.
 
 ## 9. Vista previa al compartir
 

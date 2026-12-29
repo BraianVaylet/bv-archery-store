@@ -17,6 +17,35 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `BE-7` — Búsqueda y filtros
+
+**Autor:** Claude Code · **Estado:** cerrada, con el umbral de parecido a confirmar por el autor
+
+**Decisiones**
+
+- El parecido se usa solo en las palabras que ninguna publicación a la venta tiene tal cual. Ningún umbral alcanza por sí solo: «Cartel» y «Carter» son dos marcas y se parecen 0,71; «Shibuia» y «Shibuya», 0,63.
+- El umbral quedó en 0,4: encuentra 32 de 33 palabras mal escritas. Con 0,55 no trae nada de más, pero encuentra 22. La tabla está en `repositories/typos.test.ts`.
+- La búsqueda por texto va en una función con permisos elevados. Con RLS, Postgres no usa los índices de texto por más filas que haya. La función devuelve solo identificadores de publicaciones a la venta.
+- El cursor guarda la fecha en microsegundos. Con los milisegundos de JavaScript se saltearían publicaciones del mismo instante.
+- Un cursor dañado o de otro orden da 400. Ignorarlo empezaría de nuevo y repetiría lo que ya se vio.
+- La cuenta de la otra moneda respeta los otros filtros y no mira el rango.
+- `createServices(db)` arma todos los servicios: agregar uno no cambia la firma de `createApp`.
+
+**Desvíos**
+
+- Se sumaron dos casos borde a la spec 003: la palabra exacta que no trae parecidas, y la búsqueda solo con símbolos.
+- El índice de `disciplines` no se usa, por RLS. Con los volúmenes previstos no hace falta.
+- La parte marcada para el autor tiene un valor provisorio para no frenar a `FE-5`.
+
+**Tests:** 66 más, 796 en total. Con 1.000 publicaciones se comprueba qué índices usa cada búsqueda, contados por Postgres.
+
+**Deuda**
+
+- El límite de 120 búsquedas por minuto llega con `BE-1`.
+- Una publicación con la marca mal escrita hace que esa palabra cuente como conocida, y deja de traer las parecidas.
+
+---
+
 ## 2026-12-29 · `BE-2` — Sesiones
 
 **Autor:** Claude Code · **Estado:** cerrada

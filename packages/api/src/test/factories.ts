@@ -1,4 +1,12 @@
-import type { ListingStatus } from '@bas/shared';
+import type {
+  Category,
+  Condition,
+  Currency,
+  Discipline,
+  Hand,
+  ListingStatus,
+  Province,
+} from '@bas/shared';
 import type { TestDb } from './db.ts';
 
 /** Datos de prueba escritos como superusuario. Nada de nombres ni celulares reales. */
@@ -30,8 +38,21 @@ interface ListingOptions {
   sellerId?: string;
   status?: ListingStatus;
   hidden?: boolean;
-  title?: string;
   soldDaysAgo?: number;
+  title?: string;
+  description?: string;
+  amount?: number;
+  currency?: Currency;
+  province?: Province;
+  city?: string;
+  category?: Category;
+  disciplines?: Discipline[];
+  condition?: Condition;
+  hand?: Hand;
+  brand?: string;
+  model?: string;
+  /** Con microsegundos, como los guarda Postgres. */
+  publishedAt?: string;
 }
 
 export async function createListing(
@@ -40,8 +61,14 @@ export async function createListing(
     sellerId,
     status = 'active',
     hidden = false,
-    title = 'Mira de prueba',
     soldDaysAgo = 0,
+    title = 'Mira de prueba',
+    description = 'Descripción de prueba',
+    amount = 1000,
+    currency = 'ARS',
+    province = 'B',
+    city = 'Bahía Blanca',
+    ...optional
   }: ListingOptions = {},
 ): Promise<TestListing> {
   const owner = sellerId ?? (await createUser(db));
@@ -56,11 +83,29 @@ export async function createListing(
     const id = await one(
       `insert into app.listings
          (short_id, seller_id, title, description, price_amount, price_currency, province, city,
-          status, hidden_at)
-       values ($1, $2, $3, 'Descripción de prueba', 1000, 'ARS', 'B', 'Bahía Blanca', $4,
-               case when $5 then now() end)
+          status, hidden_at, category, disciplines, condition, hand, brand, model, published_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, case when $10 then now() end,
+               $11, $12, $13, $14, $15, $16, coalesce($17::timestamptz, clock_timestamp()))
        returning id`,
-      [shortId, owner, title, status, hidden],
+      [
+        shortId,
+        owner,
+        title,
+        description,
+        amount,
+        currency,
+        province,
+        city,
+        status,
+        hidden,
+        optional.category ?? null,
+        optional.disciplines ?? [],
+        optional.condition ?? null,
+        optional.hand ?? null,
+        optional.brand ?? null,
+        optional.model ?? null,
+        optional.publishedAt ?? null,
+      ],
     );
     const photoId = await one(
       `insert into app.listing_photos (owner_id, listing_id, position, storage_key, width, height, bytes)

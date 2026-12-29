@@ -52,6 +52,8 @@ Es la pantalla de entrada. Un arquero sabe lo que busca («mira para compuesto, 
 - Filtro inválido o desconocido en la dirección: se ignora, sin error.
 - Búsqueda con comillas, `%`, `:` o `&`: se trata como texto.
 - Búsqueda de más de 80 caracteres: se recorta.
+- Una palabra que alguna publicación a la venta tiene tal cual no trae las parecidas: «arco» no muestra «marco» y «Cartel» no muestra «Carter».
+- Búsqueda solo con símbolos o palabras vacías («%», «de»): sin resultados.
 - Una publicación se vende mientras se ve la lista: al abrirla aparece como vendida.
 
 ## Fuera de alcance

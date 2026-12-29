@@ -81,9 +81,9 @@ Query de búsqueda; los de varios valores se repiten (`category=bows&category=ar
 | `currency` | `ARS` o `USD` |
 | `min`, `max` | Enteros. Implican `currency`, `ARS` si falta |
 | `sort` | `recent`, `price_asc`, `price_desc`. Los de precio implican `currency` |
-| `cursor` | Opaco. Atado al orden con que se generó |
+| `cursor` | Opaco. Atado al orden con que se generó: con otro da 400 |
 
-`otherCurrencyTotal` es cuántas quedaron afuera por estar en la otra moneda.
+`otherCurrencyTotal` es cuántas quedaron afuera por estar en la otra moneda. Respeta los otros filtros y no mira el rango de precio: los números de una moneda no dicen nada de la otra.
 
 **Lo que nunca aparece** en estas respuestas: celular (salvo al dueño en `/api/my`), correo, `hidden_at`, claves de Storage.
 
