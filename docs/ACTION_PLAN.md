@@ -152,7 +152,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Tu parte:** `withoutMobilePrefix()`, que saca el 15 del medio cuando el código de área puede tener 2, 3 o 4 dígitos. Los tests ya están escritos. Sin código de área se rechaza, como dice la spec: una provincia tiene varios, y completarlo mal manda a los compradores al teléfono de otra persona.
 **Listo cuando:** pasan los casos de [`TESTING.md`](TESTING.md) §4.
 
-### `[ ] SH-3` · Precios y fechas · P0
+### `[x] SH-3` · Precios y fechas · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `SH-1`. **Cubre:** FUN-A12, A13.
 **Listo cuando:** `$ 285.000` y `US$ 350` se leen y se escriben sin pérdida · «Ayer» es el ayer de Argentina a las 23:59 y a las 00:01.
 

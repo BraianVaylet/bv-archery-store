@@ -1,6 +1,6 @@
 ---
 name: cerrar-tarea
-description: Cierra una tarea del plan de acción. Verifica el gate y los criterios, marca la tarea, escribe la entrada de la bitácora y propone el commit. Usar cuando el autor escribe /cerrar-tarea <ID> o pide cerrar una tarea.
+description: Cierra una tarea del plan de acción. Verifica el gate y los criterios, marca la tarea, escribe la entrada de la bitácora y abre el PR. Usar cuando el autor escribe /cerrar-tarea <ID> o pide cerrar una tarea.
 ---
 
 # Cerrar tarea
@@ -17,12 +17,12 @@ Recibe un ID de `docs/ACTION_PLAN.md`, por ejemplo `BE-6`. Sin ID, usar la tarea
 6. **Marcar** la tarea `[x]` con la fecha y una nota de una línea en cursiva si hubo un desvío.
 7. **Documentos.** Si cambió un contrato, una tabla o una variable, el documento correspondiente tiene que estar actualizado en el mismo cambio.
 8. **Bitácora.** Agregar la entrada arriba de todo en `docs/BITACORA.md`, con el formato que figura ahí.
-9. **Proponer el commit** en Conventional Commits, en español y con el ID. No ejecutarlo: lo decide el autor.
+9. **Commit, push y PR** contra `main`, en Conventional Commits, en español y con el ID. En el cuerpo: qué trae, qué mirar con atención, desvíos y verificación. Si depende de otro PR abierto, decir cuál unir antes. No unirlo: lo hace el autor.
 10. **Decir** cuál es la próxima tarea habilitada según las dependencias.
 
 ## Formato de la respuesta
 
 - Resultado del gate, con la cantidad de tests.
 - Criterios sin test, si hay.
-- Commit propuesto.
+- Link del PR.
 - Próxima tarea.
