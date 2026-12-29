@@ -15,6 +15,16 @@
   ::placeholder {
     color: var(--color-placeholder);
   }
+
+  /* Con un diálogo abierto, arrastrar el fondo no mueve la página de atrás. */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
 }
 
 /* Lo de abajo va fuera de las capas a propósito: ninguna clase de Tailwind puede pisarlo. */

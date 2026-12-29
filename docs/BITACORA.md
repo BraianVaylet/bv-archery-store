@@ -17,6 +17,29 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `UI-2` — Componentes base
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- En curso, el botón usa `aria-disabled` y no `disabled`: deshabilitado perdería el foco. Cancelar su clic también frena el envío con Enter.
+- El foco al primer error lo resuelve `Form`, no cada pantalla. Si el foco ya estaba en ese campo, el lector no lo relee: ahí el error se anuncia aparte.
+- El contador avisa que sobran caracteres, no corta. Un texto pegado no pierde el final sin aviso.
+- `/gallery.html` muestra todos los componentes en desarrollo. axe corre sobre esa página, y `UI-4` la va a usar con Playwright.
+- Dependencias de prueba: `@testing-library/user-event` 14.6.15, porque imita el teclado de verdad, y `axe-core` 4.14.1, ya prevista. Ninguna llega al navegador.
+
+**Desvíos**
+
+- `DISENO.md` pedía campos con forma de píldora. En la maqueta solo lo es el buscador; los demás llevan radio 14. Se siguió la maqueta.
+- `DISENO.md` pedía radio para los chips de un solo valor, pero `PUB-A13` dice que tocar el elegido lo quita, y un radio no puede. Quedó radio solo donde siempre hay uno elegido.
+
+**Tests:** 46 nuevos, 598 en total. En el navegador, a 360 px: axe con contraste, diálogo con teclado, vuelta del foco y objetivos de 44 px.
+
+**Deuda:** falta escucharlo con un lector de pantalla real, en `REL-1`.
+
+---
+
 ## 2026-12-29 · `UI-1` — Tokens y fuentes
 
 **Autor:** Claude Code · **Estado:** cerrada

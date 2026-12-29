@@ -180,7 +180,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Depende de:** `INF-1`. **Referencia:** [`DISENO.md`](DISENO.md) §2 a §4.
 **Listo cuando:** un test recalcula cada contraste de §3 desde `tokens.css` y falla si baja del mínimo · un color literal en un componente hace fallar el lint.
 
-### `[ ] UI-2` · Componentes base · P0
+### `[x] UI-2` · Componentes base · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `UI-1`. **Referencia:** [`DISENO.md`](DISENO.md) §5. **Cubre:** FUN-A7, A9, A15, A17.
 `Button`, `Field`, `Chip`, `Dialog`, `Toast` y los tres estados.
 **Listo cuando:** se usan enteros con teclado y axe no encuentra nada.
