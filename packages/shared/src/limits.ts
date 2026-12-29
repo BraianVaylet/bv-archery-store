@@ -45,7 +45,16 @@ export const LIMITS = {
   listings: { active: 50, perDay: 10 },
 
   /** EXP-A2 y casos borde de la spec 003 */
-  search: { pageSize: 20, queryMax: 80 },
+  search: {
+    pageSize: 20,
+    queryMax: 80,
+    /**
+     * EXP-A5. Desde qué parecido se perdona un error de tipeo: 1 es idéntica, 0 es cualquiera.
+     * Bajo trae ruido; alto no perdona nada. La tabla para decidir está en
+     * `packages/api/src/repositories/typos.test.ts`.
+     */
+    typoSimilarity: 0.4,
+  },
 
   /** CAL-A2, CAL-A8, PER-A5 */
   rating: { linkDays: 90, commentMax: 500, pageSize: 10 },

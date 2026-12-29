@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
 import { createLogger } from './infra/logger.ts';
 import { readBody } from './middleware/body.ts';
-import { createSessions } from './services/sessions.ts';
+import { createServices } from './services/index.ts';
 
 const APP_URL = 'https://ejemplo.test';
 const SECRETS = {
@@ -21,7 +21,7 @@ beforeEach(() => {
   app = createApp({
     appUrl: APP_URL,
     logger: createLogger('info', (line) => logs.push(line)),
-    sessions: createSessions({
+    services: createServices({
       transaction: async () => {
         throw Object.assign(new AppError('UNAVAILABLE'), { cause: new Error('sin base') });
       },

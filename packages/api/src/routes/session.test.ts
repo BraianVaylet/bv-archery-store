@@ -4,7 +4,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app.ts';
 import { createLogger } from '../infra/logger.ts';
 import { sessionCookie } from '../middleware/session.ts';
-import { createSessions, type Sessions } from '../services/sessions.ts';
+import { createServices } from '../services/index.ts';
+import type { Sessions } from '../services/sessions.ts';
 import { createTestDb, type TestDb } from '../test/db.ts';
 import { createUser } from '../test/factories.ts';
 
@@ -19,7 +20,7 @@ let user: string;
 
 beforeAll(async () => {
   db = await createTestDb();
-}, 30_000);
+});
 afterAll(() => db.close());
 
 beforeEach(async () => {
@@ -33,9 +34,10 @@ beforeEach(async () => {
       return db.transaction(run);
     }) as TestDb['transaction'],
   };
-  sessions = createSessions(counted);
+  const services = createServices(counted);
+  sessions = services.sessions;
   const logger = createLogger('info', (line) => logs.push(line));
-  app = createApp({ appUrl: APP_URL, logger, sessions });
+  app = createApp({ appUrl: APP_URL, logger, services });
   app.get('/api/prueba/ingresar', async (c) => {
     sessionCookie.write(c, await sessions.open(user));
     return c.body(null, 204);

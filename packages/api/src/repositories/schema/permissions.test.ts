@@ -124,6 +124,7 @@ describe('funciones', () => {
       'fail',
       'fold',
       'rating_link_info',
+      'search_listings',
       'seller_stats',
       'session_create',
       'session_resolve',

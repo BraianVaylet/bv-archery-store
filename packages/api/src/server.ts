@@ -4,7 +4,7 @@ import { createApp } from './app.ts';
 import { readConfig } from './config.ts';
 import { createLogger } from './infra/logger.ts';
 import { connectPostgres } from './repositories/postgres.ts';
-import { createSessions } from './services/sessions.ts';
+import { createServices } from './services/index.ts';
 import { closeGracefully } from './shutdown.ts';
 
 /** Railway espera unos segundos entre `SIGTERM` y cortar el proceso. */
@@ -24,7 +24,7 @@ const db = connectPostgres({
   caCert: config.databaseCaCert,
   onIdleError: (err) => logger.warn({ err }, 'se cortó una conexión con la base'),
 });
-const app = createApp({ appUrl: config.appUrl, logger, sessions: createSessions(db) });
+const app = createApp({ appUrl: config.appUrl, logger, services: createServices(db) });
 const server = serve({ fetch: app.fetch, port: config.port }, () => {
   logger.info({ port: config.port }, 'API lista');
 }) as Server;

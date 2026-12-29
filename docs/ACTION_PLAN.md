@@ -259,7 +259,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ## Fase 4 — Explorar y contactar
 
-### `[ ] BE-7` · ✍️ Búsqueda y filtros · P0
+### `[x] BE-7` · ✍️ Búsqueda y filtros · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `INF-3`, `SH-5`. **Referencia:** [`API.md`](API.md) §3, [ADR-010](adr/010-dos-monedas-sin-conversion.md). **Cubre:** EXP-A1, A2, A4, A5, A7 a A10, A15.
 **Tu parte:** el umbral de parecido para tolerar errores de tipeo. Bajo trae ruido; alto no perdona nada. Vas a tener una tabla de búsquedas reales de arquería para decidir.
 **Listo cuando:** no hay repetidos ni salteos publicando en el medio · con 1.000 publicaciones de prueba, `explain` muestra los índices en uso · un texto con `%` o `'` se busca tal cual.
