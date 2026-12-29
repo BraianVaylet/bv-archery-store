@@ -47,7 +47,7 @@ Del lado de la base, con el rol `app_api`:
 
 | Tema | Casos |
 |---|---|
-| Celular | `0291 15 456-7890`, `+54 9 291 4567890`, `2914567890`, fijo, de otro país, con letras |
+| Celular | `0291 15 456-7890`, `+54 9 291 4567890`, `2914567890`, sin código de área, de otro país, con letras, pegado desde un contacto |
 | Precio | 1, máximo, 0, decimales, `1e9`, pegado con puntos |
 | Fotos | Con GPS, rotada, SVG con extensión `.jpg`, archivo cortado, 10 MB + 1 byte, bomba de píxeles |
 | Link de calificación | Firma cambiada, de otra venta, usado, vencido justo a los 90 días, anulado, dos envíos a la vez |

@@ -56,7 +56,8 @@ Publicar tiene que ser rápido desde el celular y dar los datos justos para que 
 - Foto HEIC de iPhone: el selector pide JPG y Safari la convierte. Si llega HEIC igual, aplica PUB-A5.
 - Fotos subidas sin publicar: se borran a las 24 horas.
 - Precio 0 o «a convenir»: no se permite.
-- Celular fijo o de otro país: «Revisá el celular: código de área y número, sin 0 ni 15.».
+- Celular de otro país, incompleto o sin código de área: «Revisá el celular: código de área y número, sin 0 ni 15.».
+- Teléfono fijo: se acepta, porque en Argentina tiene la misma forma que un celular y no hay cómo distinguirlos por el número.
 - Un enlace en el título: se rechaza.
 
 ## Fuera de alcance

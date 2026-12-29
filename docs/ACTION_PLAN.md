@@ -104,7 +104,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Listo cuando:** `pnpm dev` levanta web y API · el gate pasa · un import prohibido puesto a propósito hace fallar `pnpm lint`.
 
 ### `[~] INF-2` · CI y seguridad del repositorio · P0
-*2026-12-29: workflow, Dependabot y control del bundle listos. El CI ya corrió en GitHub, en verde. Faltan los ajustes del repositorio 👤.*
+*2026-12-29: workflow, Dependabot y control del bundle en `main`. El CI ya corrió en GitHub, en verde. Faltan los ajustes del repositorio 👤.*
 
 **Depende de:** `INF-1`.
 **Pasos:** gate en cada PR · acciones fijadas por SHA y `permissions: contents: read` · Dependabot con espera de 14 días · `pnpm audit --prod` · control de tamaño del JavaScript · 👤 proteger `main` exigiendo «Gate» y «Dependencias», y activar el reporte privado de vulnerabilidades y las actualizaciones de seguridad de Dependabot. El escaneo de secretos y el bloqueo al subirlos ya estaban activos.
@@ -144,10 +144,12 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Depende de:** `INF-1`. **Referencia:** [`FUNCIONAL.md`](FUNCIONAL.md) §5, [`API.md`](API.md) §6. **Cubre:** FUN-A11, A16.
 **Listo cuando:** categorías, disciplinas, estados, manos, 24 provincias, límites, errores y nombre salen de `@bas/shared`, con código y etiqueta.
 
-### `[ ] SH-2` · ✍️ Celular argentino · P0
+### `[x] SH-2` · ✍️ Celular argentino · P0
+*Cerrada el 2026-12-29. La parte marcada para el autor la escribió Claude.*
+
 **Depende de:** `SH-1`. **Cubre:** PUB-A10.
 **Objetivo:** de lo que escribe la gente a `+549` y 10 dígitos.
-**Tu parte:** `normalizePhone()`. Hay que decidir qué hacer con lo ambiguo: `15 456-7890` sin código de área, ¿se rechaza o se completa con el de la provincia? Los tests van a estar escritos.
+**Tu parte:** `withoutMobilePrefix()`, que saca el 15 del medio cuando el código de área puede tener 2, 3 o 4 dígitos. Los tests ya están escritos. Sin código de área se rechaza, como dice la spec: una provincia tiene varios, y completarlo mal manda a los compradores al teléfono de otra persona.
 **Listo cuando:** pasan los casos de [`TESTING.md`](TESTING.md) §4.
 
 ### `[ ] SH-3` · Precios y fechas · P0
