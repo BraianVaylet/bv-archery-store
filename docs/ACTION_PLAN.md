@@ -209,7 +209,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Pasos:** además de los límites, sumar al log la IP con hash: hace falta para el incidente «juntan celulares» de [`OPERACIONES.md`](OPERACIONES.md) §8.
 **Listo cuando:** los límites salen de `limits.ts` · una cabecera de IP inventada no los esquiva · la memoria que usan tiene un tope.
 
-### `[ ] BE-2` · Sesiones · P0
+### `[x] BE-2` · Sesiones · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `INF-3`, `INF-5`. **Referencia:** [ADR-002](adr/002-sesion-propia.md). **Cubre:** CTA-A11, A16.
 **Listo cuando:** la base solo guarda el hash · vence a los 30 días sin uso y a los 90 siempre · cerrar una la invalida en el siguiente pedido · los atributos de la cookie están probados.
 

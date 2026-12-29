@@ -17,6 +17,39 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `BE-2` — Sesiones
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- La API no arranca si `DATABASE_URL` entra con un rol que no sea `app_api`. Con el dueño de las tablas todo andaría igual y RLS no frenaría nada: no habría forma de notarlo.
+- Tampoco si la dirección trae parámetros: `pg` les da prioridad sobre la configuración, y `sslmode=no-verify` apagaría la verificación del certificado.
+- `/api/my/*` pide sesión en un solo lugar. Un endpoint nuevo ahí nace cerrado, y uno que no existe también da 401.
+- `GET /api/session` no borra la cookie si la sesión venció: otra pestaña pudo haber ingresado mientras tanto, y se borraría la nueva.
+- Sin sesión no se consulta la base. Tampoco con una cookie que no tiene la forma de las nuestras.
+- Si una consulta falla y alguien calla el error, Postgres deshace al confirmar y no avisa. Ahora es un error.
+- Un corte de la base a mitad de un pedido cerraba el proceso entero: el pool no escucha las conexiones en uso. Ahora falla solo ese pedido.
+- Un 503 también va al log, con su causa.
+- Dependencias: `pg` 8.23.1, prevista en `ARQUITECTURA.md` §2, y sus tipos. El protocolo de Postgres no es algo para escribir a mano.
+
+**Desvíos**
+
+- `.env.example` ahora trae una `DATABASE_URL` local, para que `pnpm dev` arranque sin base. Es el único valor de esa lista que apunta a algo que puede no existir.
+
+**Tests:** 39 más, 730 en total. El cliente `pg` se prueba de verdad, contra PGlite detrás de un socket. Se rompió el código a propósito de doce formas y los tests atraparon once; la otra es una segunda defensa ante un corte, que el pool ya cubre. La verificación del certificado se probó una vez a mano, con otra CA y con otro nombre: no se manda ni un dato. No quedó como test porque haría falta subir claves privadas.
+
+**Revisión de seguridad:** hecha por quien escribió el código, con la lista de `security-reviewer`. Sin hallazgos. No reemplaza a una revisión independiente.
+
+**Deuda**
+
+- Sin probar contra Supabase: el rol por el pooler, su certificado y un tope de tiempo por consulta (`SPK-1`).
+- Al ingresar hay que cerrar la sesión anterior de ese navegador (`BE-3`).
+- `PATCH` y `DELETE /api/account` quedan fuera de `/api/my/*`: tienen que pedir la sesión por su cuenta (`BE-4`).
+- `describeOwnership` y el test que recorre las rutas llegan con el primer endpoint con dueño (`BE-5`).
+
+---
+
 ## 2026-12-29 · `UI-4` — Navegación y cliente de la API
 
 **Autor:** Claude Code · **Estado:** cerrada

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
 import { createLogger } from './infra/logger.ts';
 import { readBody } from './middleware/body.ts';
+import { createSessions } from './services/sessions.ts';
 
 const APP_URL = 'https://ejemplo.test';
 const SECRETS = {
@@ -17,7 +18,15 @@ let app: ReturnType<typeof createApp>;
 
 beforeEach(() => {
   logs = [];
-  app = createApp({ appUrl: APP_URL, logger: createLogger('info', (line) => logs.push(line)) });
+  app = createApp({
+    appUrl: APP_URL,
+    logger: createLogger('info', (line) => logs.push(line)),
+    sessions: createSessions({
+      transaction: async () => {
+        throw Object.assign(new AppError('UNAVAILABLE'), { cause: new Error('sin base') });
+      },
+    }),
+  });
   app.get('/api/prueba/falla', () => {
     throw new Error(`no se pudo escribir a ${SECRETS.email} ni a ${SECRETS.phone}`);
   });
@@ -78,6 +87,15 @@ describe('errores', () => {
     const entry = logs.map((line) => JSON.parse(line)).find((line) => line.err);
     expect(entry).toMatchObject({ requestId: error.requestId, level: 50 });
     expect(entry.err.stack).toContain('app.test.ts');
+  });
+
+  it('sin base da 503, y el log dice por qué', async () => {
+    const headers = { Cookie: `__Host-bas_session=${SECRETS.cookie}` };
+    const response = await app.request('/api/session', { headers });
+    expect(response.status).toBe(503);
+    expect(await errorOf(response)).toMatchObject({ code: 'UNAVAILABLE' });
+    const entry = logs.map((line) => JSON.parse(line)).find((line) => line.err);
+    expect(entry.err.cause.message).toBe('sin base');
   });
 
   it('una ruta que no existe da 404 con la misma forma', async () => {

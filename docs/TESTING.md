@@ -15,6 +15,8 @@
 
 **Lo que PGlite no prueba:** el pooler, los roles propios de Supabase, Auth, Storage y dos transacciones a la vez, porque usa una sola conexión. Por eso existe el último nivel.
 
+**El cliente `pg`** se prueba aparte, contra PGlite detrás de un socket (`test/wire.ts`): confirmar, deshacer, cortes de conexión y cifrado. No devuelven todo igual: un `count(*)` es texto en `pg` y número en PGlite. En las consultas, convertirlo con `::int`.
+
 ## 2. Reglas
 
 - El nombre del test empieza con el ID del criterio: `it('MIS-A13: no se puede reabrir una venta calificada')`.

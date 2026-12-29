@@ -3,6 +3,8 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app.ts';
 import { readConfig } from './config.ts';
 import { createLogger } from './infra/logger.ts';
+import { connectPostgres } from './repositories/postgres.ts';
+import { createSessions } from './services/sessions.ts';
 import { closeGracefully } from './shutdown.ts';
 
 /** Railway espera unos segundos entre `SIGTERM` y cortar el proceso. */
@@ -17,7 +19,12 @@ process.on('uncaughtException', (err) => {
   process.exit(1);
 });
 
-const app = createApp({ appUrl: config.appUrl, logger });
+const db = connectPostgres({
+  url: config.databaseUrl,
+  caCert: config.databaseCaCert,
+  onIdleError: (err) => logger.warn({ err }, 'se cortó una conexión con la base'),
+});
+const app = createApp({ appUrl: config.appUrl, logger, sessions: createSessions(db) });
 const server = serve({ fetch: app.fetch, port: config.port }, () => {
   logger.info({ port: config.port }, 'API lista');
 }) as Server;
@@ -26,6 +33,7 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.once(signal, async () => {
     logger.info({ signal }, 'apagando');
     const finished = await closeGracefully(server, SHUTDOWN_MS);
+    if (finished) await db.close();
     process.exit(finished ? 0 : 1);
   });
 }

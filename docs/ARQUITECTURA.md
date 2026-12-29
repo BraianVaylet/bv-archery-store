@@ -107,17 +107,21 @@ web ──► shared ◄── api: routes ──► services ──► reposito
 Cada pedido con datos corre en una transacción que primero declara quién es:
 
 ```ts
-await withUser(userId, async (tx) => { /* repositorios */ });
+await withUser(db, userId, async (tx) => { /* repositorios */ });
 // begin; select set_config('app.user_id', $1, true); … ; commit;
 ```
 
 El tercer parámetro `true` limita el valor a la transacción. Es obligatorio: con el pooler en modo transacción, la conexión siguiente es de otra persona.
+
+El resto de la API solo conoce la interfaz `Database`. En producción la cumple `repositories/postgres.ts`, con el cliente `pg`; en los tests, PGlite.
 
 La API se conecta con un rol propio, `app_api`, sin permiso para saltear RLS. Las políticas leen `app.uid()`. Si un servicio olvida filtrar por dueño, la base no devuelve la fila ([ADR-003](adr/003-rol-propio-y-rls.md)).
 
 ## 6. Sesión
 
 Supabase Auth verifica correo y contraseña; la sesión es nuestra: un valor al azar en una cookie `HttpOnly`, guardado con hash en la base. Se puede cerrar al instante y el navegador nunca ve un token de Supabase ([ADR-002](adr/002-sesion-propia.md)).
+
+`middleware/session.ts` es el único lugar que conoce la cookie. `readSession` deja a la persona en `c.get('user')` y `requireUser` corta con 401 si no hay.
 
 ## 7. Fotos
 
