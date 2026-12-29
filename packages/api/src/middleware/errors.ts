@@ -18,10 +18,9 @@ export const handleError =
   (error, c) => {
     const requestId = c.get('requestId');
     const known = toAppError(error);
-    if (!known) logger.error({ err: error, requestId }, 'error inesperado');
-
     const { code, fields } = known ?? new AppError('INTERNAL');
     const status = ERRORS[code].status as ContentfulStatusCode;
+    if (status >= 500) logger.error({ err: error, requestId }, 'el pedido falló');
     return c.json({ error: { code, ...(fields && { fields }), requestId } }, status);
   };
 

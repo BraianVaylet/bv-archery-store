@@ -24,7 +24,9 @@ El atacante más probable no es un experto: es alguien que quiere juntar número
 - Supabase Auth guarda las contraseñas y manda los códigos. Nosotros no guardamos ninguna.
 - Contraseña de 8 caracteres a 72 **bytes**, el tope de bcrypt. Se compara contra filtraciones conocidas mandando solo los primeros 5 caracteres del hash. Si ese servicio no responde, el registro sigue.
 - Correo verificado obligatorio. Códigos de 6 dígitos en vez de links: los filtros de correo abren links y los gastan.
-- Cookie `__Host-bas_session`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`. 32 bytes al azar; en la base solo está su SHA-256.
+- Cookie `__Host-bas_session`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`. 32 bytes al azar; en la base solo está su SHA-256. Un valor con otra forma se descarta sin consultar la base.
+- Vence a los 30 días sin uso y a los 90 siempre. Lo decide la base, no la fecha de la cookie.
+- `/api/my/*` pide sesión antes de llegar a la ruta: un endpoint nuevo nace cerrado.
 - La sesión se renueva al ingresar, al verificar y al cambiar la contraseña. Cambiarla cierra todas las demás.
 - Mensajes y tiempos iguales exista o no el correo (CTA-A4, A9, A13).
 - El destino después de ingresar viaja en `?volver=` y se valida como ruta interna, ya resuelto por el navegador. Nunca una dirección completa, `//` ni `\`.
@@ -37,6 +39,8 @@ Dos barreras que no dependen una de la otra:
 2. **Base:** RLS con el rol `app_api`, que no la puede saltear.
 
 La clave secreta de Supabase sí saltea RLS. Solo la usan `infra/supabaseAuth` e `infra/storage`; ninguna consulta de datos pasa por ella. La Data API está apagada.
+
+La API no arranca si `DATABASE_URL` entra con un rol que no sea `app_api`, trae parámetros (`sslmode` puede apagar la verificación del certificado) o, fuera de la propia máquina, si falta el certificado contra el que se verifica el servidor.
 
 **Prueba obligatoria por cada endpoint con dueño:** el usuario B pide el recurso de A y recibe 404, y la misma consulta directa a la base como B no devuelve filas.
 

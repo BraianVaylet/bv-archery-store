@@ -17,13 +17,15 @@ El plan gratuito permite dos proyectos activos por cuenta: uno para cada uno.
 
 ## 2. Variables
 
-La lista vive en [`.env.example`](../.env.example), sin valores. La API las valida al arrancar y se niega a iniciar si falta alguna de las que ya usa. En tu máquina, `pnpm dev` toma los valores de `.env.example` y, si existe, los de `.env` encima.
+La lista vive en [`.env.example`](../.env.example), sin valores. La API las valida al arrancar y se niega a iniciar si falta alguna de las que ya usa. En tu máquina, `pnpm dev` toma los valores de `.env.example` y, si existe, los de `.env` encima. Una línea vacía en `.env` también pisa: si no tenés base, borrá la de `DATABASE_URL`.
+
+Sin base, la API arranca igual y responde 503 en lo que la necesita. La cookie de sesión es `Secure`: en `http://localhost` la aceptan Chrome y Firefox; Safari puede rechazarla.
 
 | Variable | Secreta | Para |
 |---|---|---|
 | `APP_URL` | No | Origen público. Se compara contra `Origin` |
-| `DATABASE_URL` | **Sí** | Pooler en modo transacción, usuario `app_api` |
-| `DATABASE_CA_CERT` | No | Certificado raíz de Supabase, para verificar la conexión |
+| `DATABASE_URL` | **Sí** | Pooler en modo transacción, usuario `app_api.<proyecto>`, sin parámetros al final |
+| `DATABASE_CA_CERT` | No | Certificado raíz de Supabase, entero, para verificar la conexión. Obligatorio salvo en `localhost` |
 | `SUPABASE_URL` | No | Auth y Storage |
 | `SUPABASE_SECRET_KEY` | **Sí** | Clave `sb_secret_…`. Saltea RLS |
 | `RATING_LINK_SECRET` | **Sí** | Firma de los links de calificación |
