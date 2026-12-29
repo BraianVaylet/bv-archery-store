@@ -10,3 +10,5 @@
 - **Proyecto en la nube para tests.** Lento, compartido y consume el plan gratuito.
 
 **Consecuencias.** Cada archivo de test tiene su propia base y corre en paralelo. No cubre el pooler, Auth ni Storage: eso va en `pnpm test:supabase`, a mano antes de cada versión. PGlite usa una sola conexión, así que las carreras entre dos transacciones también se prueban ahí.
+
+La versión 0.6.3 trae Postgres 19 y Supabase corre 17: no usar en las migraciones nada posterior a 17. Las de `INF-3` se probaron en las dos.

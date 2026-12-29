@@ -111,7 +111,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Orden:** la protección de `main` va después de unir este PR, que es el que trae el workflow.
 **Listo cuando:** un PR con un test roto no se puede unir.
 
-### `[ ] INF-3` · Migraciones y banco de pruebas · P0
+### `[x] INF-3` · Migraciones y banco de pruebas · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `INF-1`, `SH-1`. **Referencia:** [`MODELO_DE_DATOS.md`](MODELO_DE_DATOS.md).
 **Objetivo:** el esquema completo, con permisos y políticas, probado sobre PGlite.
 **Pasos:** migraciones por tema, sin `reports` ni `moderation_log`, que van en `BE-13` · `createTestDb()` que las aplica como en producción · `withUser` · fábricas de datos.
@@ -202,6 +204,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ### `[ ] BE-3` · Registro, verificación, ingreso y recuperación · P0
 **Depende de:** `BE-1`, `BE-2`, `SH-5`, `SPK-2`. **Cubre:** CTA-A2 a A4, A6 a A10, A13, A14.
+**A definir:** quién crea la fila de `profiles` al registrarse. Hoy `app_api` no puede. Candidatos: un trigger sobre `auth.users` o una función nueva.
 **Listo cuando:** un correo nuevo y uno existente dan la misma respuesta y el mismo tiempo · cambiar la contraseña cierra las otras sesiones · la IP del usuario llega a Supabase · si falla el correo no queda una cuenta a medias.
 **Revisión:** `security-reviewer`.
 
@@ -223,7 +226,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ### `[ ] BE-5` · Fotos · P0
 **Depende de:** `BE-2`, `INF-4`. **Referencia:** [ADR-004](adr/004-fotos-por-la-api.md), [`SEGURIDAD.md`](SEGURIDAD.md) §6.
-**Pasos:** subir, procesar, guardar tres variantes, servir con caché, vaciar `storage_trash` y borrar las que quedaron sin publicar.
+**Pasos:** subir, procesar, guardar tres variantes, servir con caché, vaciar `storage_trash` y borrar las que quedaron sin publicar. Esto último necesita una función nueva: el job no tiene usuario y RLS no le muestra fotos ajenas.
 **Listo cuando:** pasan todos los casos de fotos de [`TESTING.md`](TESTING.md) §4 · una foto con GPS vuelve sin metadatos · la de una publicación borrada da 404 · la memoria no supera el límite del plan de Railway con cuatro subidas juntas.
 **Revisión:** `security-reviewer`.
 
