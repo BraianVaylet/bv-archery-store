@@ -43,15 +43,13 @@ Correcto > Seguro > Legible > Probado > Accesible > Rápido. Cuando dos chocan, 
 
 ## Comandos
 
-`pnpm test:e2e` llega con `UI-4`.
-
 ```
 pnpm dev          API en 3000 y web en 5173
 pnpm format       corrige formato e imports
 pnpm lint         Biome, capas y colores
 pnpm typecheck
 pnpm test         dominio, base (PGlite), API e interfaz
-pnpm test:e2e     Playwright
+pnpm test:e2e     Playwright, en celular y escritorio, con axe
 ```
 
 Gate para cerrar cualquier tarea: `pnpm lint && pnpm typecheck && pnpm test`.

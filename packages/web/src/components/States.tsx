@@ -1,6 +1,7 @@
 import { ERRORS } from '@bas/shared';
 import type { ReactNode } from 'react';
 import { Button } from './Button.tsx';
+import { PageTitle } from './Page.tsx';
 
 /** Un bloque gris con la forma de lo que va a venir. Reserva el lugar para que nada salte. */
 export const Skeleton = ({ className = '' }: { className?: string }) => (
@@ -26,10 +27,14 @@ interface EmptyStateProps {
   action?: ReactNode;
 }
 
-export function EmptyState({ title, heading: Heading = 'h2', children, action }: EmptyStateProps) {
+export function EmptyState({ title, heading = 'h2', children, action }: EmptyStateProps) {
   return (
     <div className={LAYOUT}>
-      <Heading className="font-bold font-display text-heading">{title}</Heading>
+      {heading === 'h1' ? (
+        <PageTitle look="heading">{title}</PageTitle>
+      ) : (
+        <h2 className="font-bold font-display text-heading">{title}</h2>
+      )}
       {children && <p className="text-text-muted">{children}</p>}
       {action}
     </div>

@@ -1,10 +1,17 @@
-import { APP_NAME } from '@bas/shared';
+import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ComponentProps } from 'react';
+import { RouterProvider } from 'react-router/dom';
+import { ToastProvider } from './components/Toast.tsx';
 
-export function App() {
-  return (
-    <main className="mx-auto max-w-desktop p-4">
-      <title>{APP_NAME}</title>
-      <h1 className="font-display font-extrabold text-title">{APP_NAME}</h1>
-    </main>
-  );
+interface AppProps {
+  router: ComponentProps<typeof RouterProvider>['router'];
+  queryClient: QueryClient;
 }
+
+export const App = ({ router, queryClient }: AppProps) => (
+  <QueryClientProvider client={queryClient}>
+    <ToastProvider>
+      <RouterProvider router={router} />
+    </ToastProvider>
+  </QueryClientProvider>
+);

@@ -21,7 +21,8 @@
 - Reloj y azar se inyectan. Ningún test depende de la hora ni espera con `sleep`.
 - Supabase Auth, Storage y el servicio de contraseñas filtradas se reemplazan en el borde (`infra/`). La base **no** se reemplaza nunca.
 - Interfaz: se busca por rol y nombre accesible. `data-testid` solo si no hay otra forma.
-- jsdom no implementa `<dialog>` ni calcula estilos: el foco real y el contraste se prueban en el navegador.
+- jsdom no implementa `<dialog>` ni calcula estilos: el foco real y el contraste se prueban con Playwright, en `e2e/`.
+- Una pantalla nueva se suma a la lista de `e2e/navegacion.spec.ts`: axe y 320 px sin scroll horizontal.
 - Datos con fábricas (`buildListing({ status: 'sold' })`), sin nombres ni celulares reales.
 
 ## 3. Aislamiento entre usuarios
@@ -69,5 +70,5 @@ Del lado de la base, con el rol `app_api`:
 | `pnpm typecheck` | TypeScript en los tres paquetes y los scripts | `INF-1` |
 | `pnpm test` | Dominio, base, API e interfaz | `INF-1` |
 | `pnpm bundle` | Después de `pnpm build`: tamaño del JavaScript inicial, rastros de Supabase, `data:` en los estilos y fuentes precargadas de más | `INF-2` |
-| `pnpm test:e2e` | Playwright | `UI-4` |
+| `pnpm test:e2e` | Playwright contra `pnpm dev`, en celular y escritorio, con axe. La primera vez: `pnpm exec playwright install --only-shell chromium` | `UI-4` |
 | `pnpm test:supabase` | Contra el proyecto de desarrollo. Se niega a correr si la dirección es la de producción | `INF-4` |

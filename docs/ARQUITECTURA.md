@@ -80,7 +80,9 @@ packages/
     src/jobs/             heartbeat y limpieza
     src/pages/            HTML con metadatos OG, robots, sitemap
   web/      @bas/web      React
-    src/pages/  src/components/  src/hooks/  src/api/  src/styles/tokens.css
+    src/routes.tsx        el mapa de pantallas de la spec 000
+    src/api/              único lugar que llama a la API
+    src/pages/  src/components/  src/hooks/  src/styles/tokens.css
 supabase/migrations/      SQL versionado
 e2e/                      Playwright
 scripts/                  moderación, verificación de capas, colores y build
