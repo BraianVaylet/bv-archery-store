@@ -17,6 +17,21 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `SH-3` — Precios y fechas
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- Leer un precio es estricto. `350.00` se rechaza en lugar de leerse como 35.000: publicar cien veces el precio es peor que pedirlo de nuevo. Los puntos de miles que se acomodan mientras se escribe son del campo del formulario (`FE-4`), no de esta función.
+- Si el texto pegado trae la moneda, se devuelve, para que el formulario pueda cambiar el selector.
+- El día cambia a la medianoche de Argentina, sin importar dónde corra el servidor o el navegador.
+- Una fecha apenas futura, por un reloj desfasado, se muestra como «Hoy».
+
+**Tests:** 40 nuevos, 140 en total. Los de fechas corrieron también con la máquina en hora de Tokio.
+
+---
+
 ## 2026-12-29 · `SH-2` — Celular argentino
 
 **Autor:** Claude Code · **Estado:** cerrada

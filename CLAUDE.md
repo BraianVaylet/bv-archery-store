@@ -58,7 +58,8 @@ Gate para cerrar cualquier tarea: `pnpm lint && pnpm typecheck && pnpm test`.
 
 ## Permisos
 
-- No hacer commit, push, despliegue ni migraciones sin un pedido explícito.
+- Al cerrar una tarea: commit, push de su rama y PR contra `main`, sin preguntar. Unir los PR es del autor.
+- No desplegar, migrar una base real ni cambiar ajustes de GitHub sin un pedido explícito.
 - No crear cuentas ni cargar credenciales: las tareas con 👤 las hace el autor.
 - No leer `.env`. Para saber qué variables hay, `.env.example`.
 - No escribir en el repo secretos, correos, celulares ni datos reales, tampoco en tests o documentos.
