@@ -1,9 +1,9 @@
-import { type Search, searchEntries } from '@bas/shared';
+import { searchEntries } from '@bas/shared';
 import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { describeError } from '../api/client.ts';
-import type { ListingPage } from '../api/listings.ts';
+import type { FoundPage } from '../api/listings.ts';
 import { Button } from '../components/Button.tsx';
 import { buttonStyle } from '../components/buttonStyle.ts';
 import { ListingCard } from '../components/ListingCard.tsx';
@@ -13,12 +13,11 @@ const GRID =
   'grid grid-cols-2 gap-x-3.5 gap-y-6.5 md:grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] md:gap-x-6 md:gap-y-10';
 
 interface ExploreResultsProps {
-  search: Search;
-  listings: UseInfiniteQueryResult<InfiniteData<ListingPage>>;
+  listings: UseInfiniteQueryResult<InfiniteData<FoundPage>>;
   onShowAll: () => void;
 }
 
-export function ExploreResults({ search, listings, onShowAll }: ExploreResultsProps) {
+export function ExploreResults({ listings, onShowAll }: ExploreResultsProps) {
   const { data, error, isPlaceholderData, isFetchingNextPage } = listings;
   const list = useRef<HTMLUListElement>(null);
   const more = useRef<HTMLButtonElement>(null);
@@ -52,7 +51,8 @@ export function ExploreResults({ search, listings, onShowAll }: ExploreResultsPr
 
   if (first.total === 0) {
     // Sin contar el orden ni la moneda, no se pidió nada: no hay ninguna en el sitio.
-    const askedForAll = searchEntries({ ...search, sort: 'recent', currency: null }).length === 0;
+    const askedForAll =
+      searchEntries({ ...first.search, sort: 'recent', currency: null }).length === 0;
     return askedForAll && first.otherCurrencyTotal === 0 ? (
       <EmptyState
         title="Todavía no hay publicaciones."

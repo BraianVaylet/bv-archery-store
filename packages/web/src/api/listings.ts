@@ -6,6 +6,9 @@ import { request } from './client.ts';
 export type ListingPage = ReturnType<typeof listingPage.parse>;
 export type Listing = ListingPage['items'][number];
 
+/** Lleva la búsqueda que contesta: mientras llega otra, lo que se ve sigue siendo de esta. */
+export type FoundPage = ListingPage & { search: Search };
+
 const MINUTE = 60_000;
 
 const listingsPath = (search: Search) => {
@@ -18,8 +21,10 @@ export const listingsQuery = (search: Search) => {
   const first = { ...search, cursor: null };
   return infiniteQueryOptions({
     queryKey: ['listings', listingsPath(first)],
-    queryFn: ({ pageParam, signal }) =>
-      request<ListingPage>(listingsPath({ ...first, cursor: pageParam }), { signal }),
+    queryFn: async ({ pageParam, signal }): Promise<FoundPage> => ({
+      ...(await request<ListingPage>(listingsPath({ ...first, cursor: pageParam }), { signal })),
+      search: first,
+    }),
     initialPageParam: null as string | null,
     getNextPageParam: ({ nextCursor }) => nextCursor,
     placeholderData: keepPreviousData,

@@ -383,6 +383,21 @@ describe('vacío y errores', () => {
     expect(document.activeElement?.textContent).toBe('2 publicaciones');
   });
 
+  it('EXP-A17: mientras llega todo, no dice que el sitio está vacío', async () => {
+    let release = () => {};
+    answer = (params) =>
+      params.has('q')
+        ? listingPage([])
+        : new Promise((resolve) => {
+            release = () => resolve(listingPage(listings(2)));
+          });
+    openApp('/?q=zapatos');
+    await userEvent.click(await screen.findByRole('button', { name: 'Ver todo' }));
+    expect(screen.queryByText('Todavía no hay publicaciones.')).toBeNull();
+    await act(async () => release());
+    await count('2 publicaciones');
+  });
+
   it('EXP-A17: sin ninguna publicación invita a vender', async () => {
     answer = () => listingPage([]);
     openApp('/');

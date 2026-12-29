@@ -69,7 +69,7 @@ export function Explore() {
             ))}
           </select>
         </div>
-        <ExploreResults search={search} listings={listings} onShowAll={showAll} />
+        <ExploreResults listings={listings} onShowAll={showAll} />
       </section>
     </>
   );
