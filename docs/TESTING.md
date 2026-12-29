@@ -62,12 +62,10 @@ Del lado de la base, con el rol `app_api`:
 
 ## 6. Comandos
 
-Existen desde `INF-1`:
-
-| Comando | Qué hace |
-|---|---|
-| `pnpm lint` | Biome y verificación de capas |
-| `pnpm typecheck` | TypeScript en los tres paquetes |
-| `pnpm test` | Dominio, base, API e interfaz |
-| `pnpm test:e2e` | Playwright |
-| `pnpm test:supabase` | Contra el proyecto de desarrollo. Se niega a correr si la dirección es la de producción |
+| Comando | Qué hace | Desde |
+|---|---|---|
+| `pnpm lint` | Biome y verificación de capas | `INF-1` |
+| `pnpm typecheck` | TypeScript en los tres paquetes y los scripts | `INF-1` |
+| `pnpm test` | Dominio, base, API e interfaz | `INF-1` |
+| `pnpm test:e2e` | Playwright | `UI-4` |
+| `pnpm test:supabase` | Contra el proyecto de desarrollo. Se niega a correr si la dirección es la de producción | `INF-4` |
