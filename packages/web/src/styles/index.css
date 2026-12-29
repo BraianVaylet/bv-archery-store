@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./fonts.css";
+
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-text);
+    line-height: 1.5;
+    /* Los títulos y las descripciones los escribe la gente: una palabra larga no ensancha la página. */
+    overflow-wrap: break-word;
+  }
+
+  ::placeholder {
+    color: var(--color-placeholder);
+  }
+}
+
+/* Lo de abajo va fuera de las capas a propósito: ninguna clase de Tailwind puede pisarlo. */
+
+:focus-visible {
+  outline: 3px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+/* Sin animación no hay `transitionend` ni `animationend`: ningún componente puede esperarlos. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+}

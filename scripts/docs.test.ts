@@ -10,27 +10,9 @@ import {
   HANDS,
   SCORES,
 } from '../packages/shared/src/index.ts';
+import { rows, section } from './docs.ts';
 
 /** Los documentos mandan: si cambia una tabla, el código tiene que cambiar con ella. */
-
-const section = (file: string, title: string) => {
-  const text = readFileSync(file, 'utf8');
-  const start = text.indexOf(`\n## ${title}`);
-  if (start < 0) throw new Error(`${file} no tiene la sección «${title}»`);
-  const end = text.indexOf('\n## ', start + 1);
-  return text.slice(start, end < 0 ? undefined : end);
-};
-
-const rows = (text: string) =>
-  text
-    .split('\n')
-    .filter((line) => line.startsWith('| '))
-    .map((line) =>
-      line
-        .split('|')
-        .slice(1, -1)
-        .map((cell) => cell.trim()),
-    );
 
 describe('docs/FUNCIONAL.md §5', () => {
   const listed = (name: string) => {

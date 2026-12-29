@@ -48,7 +48,7 @@ Correcto > Seguro > Legible > Probado > Accesible > Rápido. Cuando dos chocan, 
 ```
 pnpm dev          API en 3000 y web en 5173
 pnpm format       corrige formato e imports
-pnpm lint         Biome y capas
+pnpm lint         Biome, capas y colores
 pnpm typecheck
 pnpm test         dominio, base (PGlite), API e interfaz
 pnpm test:e2e     Playwright

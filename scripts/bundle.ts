@@ -8,6 +8,11 @@ const MAX_INITIAL_KB = 130;
 /** Rastros de Supabase en el código. El nombre suelto se admite: lo cita la política de privacidad. */
 const FORBIDDEN = /supabase-js|\.supabase\.co|sb_(?:secret|publishable)_/i;
 
+/** La CSP solo admite archivos del mismo origen: un `data:` se ve en desarrollo y falla publicado. */
+const INLINED = /url\(\s*["']?data:/i;
+
+const PRELOADED = /<link\b[^>]*\brel="preload"[^>]*\bhref="\/([^"]+)"/g;
+
 /** La entrada y los `modulepreload`: Vite precarga todo lo que la entrada importa de forma estática. */
 const INITIAL_SCRIPTS = /<(?:script|link)\b[^>]*\b(?:src|href)="\/([^"]+\.js)"/g;
 
@@ -33,6 +38,19 @@ export function checkBundle(
   for (const file of globSync('**/*.{js,html,css,map}', { cwd: dist })) {
     const [match] = readFileSync(join(dist, file), 'utf8').match(FORBIDDEN) ?? [];
     if (match) problems.push(`${file} contiene «${match}»: el navegador no conoce Supabase`);
+  }
+
+  const styles = globSync('**/*.css', { cwd: dist }).map((file) => ({
+    file,
+    css: readFileSync(join(dist, file), 'utf8'),
+  }));
+  for (const { file, css } of styles) {
+    if (INLINED.test(css)) problems.push(`${file} incrusta un \`data:\`: la CSP lo bloquea`);
+  }
+  for (const [, file = ''] of html.matchAll(PRELOADED)) {
+    if (!styles.some(({ css }) => css.includes(`/${file}`))) {
+      problems.push(`se precarga ${file} y ningún estilo lo usa`);
+    }
   }
 
   return { initialKb, problems };

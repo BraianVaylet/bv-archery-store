@@ -83,7 +83,7 @@ packages/
     src/pages/  src/components/  src/hooks/  src/api/  src/styles/tokens.css
 supabase/migrations/      SQL versionado
 e2e/                      Playwright
-scripts/                  moderación, verificación de capas
+scripts/                  moderación, verificación de capas, colores y build
 ```
 
 La API no se compila: Node ejecuta el TypeScript directamente. Por eso solo se usa sintaxis que se pueda borrar (sin `enum` ni `namespace`) y los imports llevan la extensión `.ts`. Lo controla `erasableSyntaxOnly`.

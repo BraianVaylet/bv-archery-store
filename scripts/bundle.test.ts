@@ -75,3 +75,48 @@ describe('lo que nunca puede llegar al navegador', () => {
     expect(checkBundle(dist, 30).problems).toEqual([]);
   });
 });
+
+describe('lo que la CSP bloquearía sin avisar en el build', () => {
+  it.each([
+    ['una fuente incrustada', '@font-face{src:url(data:font/woff2;base64,d09GMg)}'],
+    ['con comillas', '@font-face{src:url("data:font/woff2;base64,d09GMg")}'],
+    ['una imagen incrustada', '.a{background:url( data:image/svg+xml,%3Csvg/%3E)}'],
+  ])('%s', (_name, css) => {
+    build({ 'index.js': 'a()', 'index.css': css }, entry('index.js'));
+    const { problems } = checkBundle(dist, 30);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('index.css');
+  });
+
+  it('un archivo aparte está bien', () => {
+    build(
+      { 'index.js': 'a()', 'index.css': '@font-face{src:url(/assets/a.woff2)}' },
+      entry('index.js'),
+    );
+    expect(checkBundle(dist, 30).problems).toEqual([]);
+  });
+});
+
+describe('fuentes precargadas', () => {
+  const font = (name: string) =>
+    `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${name}">`;
+  const css = '@font-face{src:url(/assets/title-abc.woff2)format("woff2")}';
+
+  it('es la misma que pide el CSS', () => {
+    build(
+      { 'index.js': 'a()', 'index.css': css, 'title-abc.woff2': '' },
+      entry('index.js') + font('title-abc.woff2'),
+    );
+    expect(checkBundle(dist, 30).problems).toEqual([]);
+  });
+
+  it('falla si el CSS pide otra: se bajarían las dos', () => {
+    build(
+      { 'index.js': 'a()', 'index.css': css, 'title-abc.woff2': '', 'title-xyz.woff2': '' },
+      entry('index.js') + font('title-xyz.woff2'),
+    );
+    const { problems } = checkBundle(dist, 30);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('title-xyz.woff2');
+  });
+});

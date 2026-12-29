@@ -17,6 +17,26 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `UI-1` — Tokens y fuentes
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- La paleta, los radios y los tamaños de Tailwind están borrados. Sin eso, `text-gray-500` pinta un gris que nadie midió.
+- El foco visible y «reducir movimiento» van fuera de las capas de Tailwind: ninguna clase puede apagarlos.
+- Las tablas de `DISENO.md` ahora nombran el token de cada valor, y el test lee de ahí. Un color que se cambia en un solo lado falla.
+- Los tamaños van en `rem` y la página sigue el tamaño de letra del sistema. Hoy lo respetan Chrome y Edge.
+- Con peso 800, Windows reemplaza la fuente de títulos por Arial Black, 18 % más ancha, hasta que baja la propia. Se nombra Arial Bold al 97 % para que el texto no salte.
+
+**Desvíos:** `pnpm bundle` también rechaza `data:` en los estilos. La CSP los bloquea y en desarrollo no se nota.
+
+**Tests:** 57 nuevos, 552 en total. En el navegador se midieron los tamaños a 320, 375 y 1280 px, el foco sobre `outline-none` y «reducir movimiento».
+
+**Deuda:** la fuente de respaldo se midió en Windows; falta mirarla en un celular, en `INF-6`.
+
+---
+
 ## 2026-12-29 · `INF-5` — Esqueleto de la API
 
 **Autor:** Claude Code · **Estado:** cerrada
