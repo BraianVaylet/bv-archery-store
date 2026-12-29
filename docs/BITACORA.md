@@ -17,6 +17,35 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-29 · `FE-5` — Explorar
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- La dirección es el único lugar donde vive la búsqueda. Cada cambio toca solo su parámetro y parte de la dirección, no de la búsqueda ya leída: ahí la moneda puede venir puesta por la regla de EXP-A9, y al volver a «Más recientes» quedaría elegida sin que nadie la eligiera.
+- Buscar y elegir una categoría se deshacen con «Atrás». Corregir lo ya buscado, no: sería un paso por palabra.
+- La lista queda guardada 30 minutos, con todas las páginas que se hayan traído. Es lo que permite volver al mismo punto.
+- Mientras llega una búsqueda nueva sigue a la vista la anterior, atenuada. Un esqueleto en cada cambio haría saltar la página.
+- La primera tarjeta va destacada según el total, no según lo cargado: si no, «Ver más» correría todo.
+- «Ver más» lleva el foco a la primera publicación nueva, salvo que la persona ya esté en otro lado.
+- La tira de categorías no tiene imán al desplazarse: con el teclado dejaba cortado el botón elegido.
+
+**Desvíos**
+
+- Salir del buscador también busca, sin esperar los 300 ms. Si no, tocar el botón de filtros perdía lo escrito.
+- Los íconos de las categorías que no están en la maqueta son nuevos.
+
+**Tests:** 41 más, 837 en total, y 73 en el navegador. Ahí se comprueba que «Atrás» vuelve al mismo punto con 40 publicaciones cargadas y que las fotos no mueven nada al llegar.
+
+**Deuda**
+
+- Las fotos se ven recién con `BE-5`. Hasta entonces queda el marco gris.
+- Con el orden por precio, las de la otra moneda quedan afuera sin aviso hasta `FE-6`.
+- El JavaScript inicial quedó en 119,6 kB de 130: las próximas pantallas públicas tienen que cargarse aparte.
+
+---
+
 ## 2026-12-29 · `BE-7` — Búsqueda y filtros
 
 **Autor:** Claude Code · **Estado:** cerrada, con el umbral de parecido a confirmar por el autor

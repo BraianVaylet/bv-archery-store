@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSearch } from './search.ts';
+import { parseSearch, searchEntries, searchText } from './search.ts';
 
 const search = (params: Record<string, string | string[]>) =>
   parseSearch((name) => [params[name] ?? []].flat());
@@ -102,5 +102,69 @@ describe('leer una búsqueda de la dirección', () => {
 
   it('un cursor válido pasa igual', () => {
     expect(search({ cursor: 'eyJ_-9' }).cursor).toBe('eyJ_-9');
+  });
+});
+
+describe('escribir una búsqueda en la dirección', () => {
+  const roundTrip = (params: Record<string, string | string[]>) => {
+    const found = search(params);
+    const written = searchEntries(found);
+    expect(
+      parseSearch((name) => written.filter(([key]) => key === name).map(([, value]) => value)),
+    ).toEqual(found);
+    return written;
+  };
+
+  it('EXP-A14: lo que se escribe se vuelve a leer igual', () => {
+    expect(
+      roundTrip({
+        q: 'mira ñandú & 50%',
+        category: ['bows', 'arrows'],
+        discipline: 'barebow',
+        condition: 'used',
+        hand: 'left',
+        brand: ['Hoyt', 'Win&Win'],
+        province: ['B', 'C'],
+        currency: 'USD',
+        min: '100',
+        max: '900',
+        sort: 'price_asc',
+        cursor: 'abc-123',
+      }),
+    ).toEqual([
+      ['q', 'mira ñandú & 50%'],
+      ['category', 'bows'],
+      ['category', 'arrows'],
+      ['discipline', 'barebow'],
+      ['condition', 'used'],
+      ['hand', 'left'],
+      ['brand', 'Hoyt'],
+      ['brand', 'Win&Win'],
+      ['province', 'B'],
+      ['province', 'C'],
+      ['currency', 'USD'],
+      ['min', '100'],
+      ['max', '900'],
+      ['sort', 'price_asc'],
+      ['cursor', 'abc-123'],
+    ]);
+  });
+
+  it('lo que no se eligió no ocupa lugar', () => {
+    expect(roundTrip({})).toEqual([]);
+  });
+
+  it('sirve para una parte de la búsqueda', () => {
+    expect(searchEntries({ category: ['bows'], q: null })).toEqual([['category', 'bows']]);
+  });
+});
+
+describe('texto que se busca', () => {
+  it.each([
+    ['  mira   shibuya ', 'mira shibuya'],
+    ['   ', null],
+    [`${'x'.repeat(79)} sobra`, 'x'.repeat(79)],
+  ])('%j → %j', (typed, expected) => {
+    expect(searchText(typed)).toBe(expected);
   });
 });

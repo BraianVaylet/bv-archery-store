@@ -105,6 +105,8 @@ Se ven todos juntos en `/gallery.html` con `pnpm dev`. Esa página no va en el b
 | `Chip` | Botón con `aria-pressed`: tocar el elegido lo quita. Radio solo si siempre hay uno elegido, como la moneda. Elegido: celeste, borde de 1,5 px y tilde |
 | `Logo`, `Rating`, `ProgressDiana` | La diana en SVG de 5 anillos: logo, calificación y progreso. Se completa de afuera hacia el centro y el dato siempre va escrito al lado |
 | `RatingInput` | La diana como entrada |
+| `SearchBox` | Busca al dejar de escribir, con Enter o al salir del campo |
+| `CategoryStrip` | Atajo del filtro. En el celular entran cuatro y media: la cortada muestra que hay más |
 | `ListingCard` | Toda la tarjeta es un solo link, con el título como nombre accesible |
 | `PhotoGallery`, `PhotoUploader` | Reordenar con arrastre y con botones «Mover antes» y «Mover después» |
 | `SellerSummary` | Diana, promedio, cantidad, publicaciones y ventas |
@@ -118,7 +120,7 @@ Se ven todos juntos en `/gallery.html` con `pnpm dev`. Esa página no va en el b
 
 **La diana como entrada de calificación:** mide 272 px. El 5 es el centro. Es la forma vistosa; los botones del 1 al 5 son la forma accesible y ambos cambian el mismo valor. Los botones forman un grupo de radio con nombre.
 
-**Grilla de Explorar:** 2 columnas en celular; si la cantidad es impar, la primera ocupa las dos con proporción 8:5. En escritorio, columnas de 240 px como mínimo. Las fotos reservan su espacio antes de cargar.
+**Grilla de Explorar:** 2 columnas en celular; si el total es impar, la primera ocupa las dos con proporción 8:5. Cuenta el total y no lo que ya se cargó, para que «Ver más» no mueva lo de arriba. En escritorio, columnas de 240 px como mínimo. Las fotos reservan su espacio antes de cargar.
 
 ## 6. Cambios respecto de la maqueta
 
