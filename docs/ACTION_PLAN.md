@@ -56,14 +56,16 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Listo cuando:** el nombre está en la bitácora y no choca con una marca o un dominio existente.
 **No frena** el desarrollo; sí `DEC-6` y el lanzamiento.
 
-### `[ ] DEC-3` · 👤 Cuentas y proyectos · P0
+### `[~] DEC-3` · 👤 Cuentas y proyectos · P0
+*2026-12-30: región elegida y cuentas de Supabase y Railway creadas. Faltan los proyectos y la verificación en dos pasos.*
+
 **Objetivo:** tener dónde correr.
-**Pasos:** dos proyectos en Supabase, `dev` y `prod`, región São Paulo (`sa-east-1`) · proyecto en Railway · verificación en dos pasos en Supabase, Railway y GitHub.
+**Pasos:** dos proyectos en Supabase, `dev` y `prod`, región North Virginia (`us-east-1`, [ADR-011](adr/011-base-y-api-en-virginia.md)) · proyecto en Railway · verificación en dos pasos en Supabase, Railway y GitHub.
 **Listo cuando:** los proyectos existen y las contraseñas están en tu gestor, no en un archivo.
 
 ### `[ ] DEC-4` · 👤 Textos legales y datos personales · P1
 **Objetivo:** términos y política de privacidad reales.
-**Pasos:** partir del borrador que se arma en `FE-11` · revisar qué exige la ley 25.326 · definir un correo de contacto. Conviene que lo mire un profesional: esto no es asesoramiento legal.
+**Pasos:** partir del borrador que se arma en `FE-11` · revisar qué exige la ley 25.326, también por tener los datos en Estados Unidos · definir un correo de contacto. Conviene que lo mire un profesional: esto no es asesoramiento legal.
 **Listo cuando:** los dos textos están aprobados por vos.
 
 ### `[ ] DEC-5` · 👤 Moderación mínima · P1
@@ -77,12 +79,13 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Listo cuando:** el dominio está comprado y verificado en el proveedor, con SPF, DKIM y DMARC.
 
 ### `[ ] SPK-1` · Conexión, permisos e IP real · P0
-**Objetivo:** comprobar tres supuestos antes de construir encima. Código descartable.
+**Objetivo:** comprobar cuatro supuestos antes de construir encima. Código descartable.
 **Depende de:** `DEC-3`. **Referencia:** [ADR-003](adr/003-rol-propio-y-rls.md), [`SEGURIDAD.md`](SEGURIDAD.md) §8.
 **Preguntas**
 1. ¿Un rol propio entra por el pooler en modo transacción, con verificación de certificado?
 2. ¿`set_config` local queda aislado entre dos clientes que comparten conexión? ¿Las funciones `security definer` ven las filas con RLS forzada?
 3. ¿Qué cabecera de Railway trae la IP real y no se puede falsear? ¿Supabase Auth respeta `Sb-Forwarded-For`?
+4. ¿Cuánto tarda una transacción desde Railway US East contra la base en `us-east-1`?
 
 **Listo cuando:** cada pregunta tiene respuesta con la salida pegada en el ADR, y `CLIENT_IP_HEADER` está definida. Si algo falla, el ADR cambia antes de seguir.
 
@@ -133,7 +136,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ### `[ ] INF-6` · Contenedor y primer despliegue · P0
 **Depende de:** `INF-2`, `INF-4`, `INF-5`, `UI-1`. 👤 carga las variables en Railway.
-**Pasos:** imagen en etapas, sin root y con base fijada por digest · la API sirve la SPA · control de salud.
+**Pasos:** imagen en etapas, sin root y con base fijada por digest · la API sirve la SPA · control de salud · servicio en US East, junto a la base ([ADR-011](adr/011-base-y-api-en-virginia.md)).
 **Cuidado:** Node ejecuta el TypeScript de la API sin compilar, pero no el que está dentro de `node_modules`. La imagen copia `packages/` con sus enlaces; `pnpm deploy` no sirve acá.
 **Listo cuando:** la dirección pública responde, con las cabeceras de §7 verificadas desde afuera.
 
