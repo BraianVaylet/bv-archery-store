@@ -36,6 +36,15 @@ raíz de Supabase, otro nombre    no entra: ERR_TLS_CERT_ALTNAME_INVALID
 
 La raíz de Supabase vence el 26 de abril de 2031.
 
-**Demora.** Desde Argentina, un viaje al pooler tarda 169 ms (mediana de 15).
+**IP real detrás de Railway** (una función mínima, ya borrada). Se mandaron siete cabeceras con la IP inventada `203.0.113.7`:
 
-**Falta confirmar:** que un rol propio inicia sesión por el pooler. Supabase lo documenta, con el usuario `[ROL].[PROYECTO]` ([documentación](https://supabase.com/docs/guides/database/connecting-to-postgres)). Si no lo aceptara, el plan B es la conexión de sesión en el puerto 5432.
+| Cabecera | Lo que recibió la función |
+|---|---|
+| `X-Real-IP` | **La IP real** |
+| `X-Forwarded-For` | La IP real y la del proxy. La inventada se descarta |
+| `X-Envoy-External-Address`, `X-Client-IP`, `CF-Connecting-IP`, `True-Client-IP`, `Forwarded` | La inventada, sin tocar |
+
+- `X-Real-IP` resistió también repetida, con una lista, vacía y pidiendo al proxy que la borre. En 20 pedidos con 20 IP inventadas llegó siempre la real, que coincide con la que ve un tercero.
+- `X_Real_IP`, con guion bajo, pasa sin tocar. Un servidor que junte guion y guion bajo confundiría las dos; Node no lo hace.
+
+**Falta confirmar**, porque hacen falta claves que carga el autor: que Supabase Auth cuenta por la IP de `Sb-Forwarded-For`, y que un rol propio inicia sesión por el pooler. Supabase lo documenta, con el usuario `[ROL].[PROYECTO]` ([documentación](https://supabase.com/docs/guides/database/connecting-to-postgres)). Si no lo aceptara, el plan B es la conexión de sesión en el puerto 5432.

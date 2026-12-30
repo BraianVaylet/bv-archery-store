@@ -117,7 +117,7 @@ La cámara se abre desde el selector de archivos, que no necesita ese permiso.
 | Búsqueda | 120 por minuto | IP |
 
 - Se guardan en memoria: hay un solo proceso. Con más de uno habría que moverlos a la base.
-- **La IP real** viene de la cabecera que agrega el proxy de Railway. Tomar cualquier `X-Forwarded-For` permite falsearla. Cuál usar se confirma en `SPK-1`.
+- **La IP real** viene de `X-Real-IP`, que el proxy de Railway pisa siempre ([comprobado](adr/003-rol-propio-y-rls.md)). Las demás se pueden falsear. Con otro proxy adelante, como un CDN, traería la IP de ese proxy: habría que volver a elegir.
 - **Supabase Auth también limita por IP** y ve la de nuestro servidor. Hay que reenviar la del usuario con `Sb-Forwarded-For` y la clave secreta, y activarlo en el proyecto. Si no, una sola persona registrándose en masa bloquea a todos ([documentación](https://supabase.com/docs/guides/auth/rate-limits)).
 
 ## 9. Riesgos aceptados

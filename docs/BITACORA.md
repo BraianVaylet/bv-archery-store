@@ -17,6 +17,33 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-30 · `SPK-1` — Conexión, permisos e IP real
+
+**Autor:** Claude Code · **Estado:** parcial, faltan las dos pruebas que usan claves
+
+**Decisiones**
+
+- La IP del usuario sale de `X-Real-IP`.
+- Lo que no necesita clave se probó con los conectores de Supabase y Railway. El rol y el esquema de prueba en `archery-dev` y la función en Railway se borraron al terminar.
+- La demora se midió con el pedido de cifrado de Postgres, que se contesta antes de iniciar sesión. Así no hizo falta llevar una clave a Railway.
+
+**Desvíos**
+
+- La cuarta pregunta pedía el tiempo de una transacción. Se midió el de un viaje, y la transacción se estima.
+
+**Fallas encontradas**
+
+- Un test de punta a punta de `UI-4` apretaba Tab antes de que React dibujara la página y falló en CI. Ahora espera.
+- El test del ícono de 180 px pasaba los 5 segundos con todos los archivos a la vez: convertía el color en cada una de sus dos millones de muestras. Ahora lo convierte una vez; solo, bajó de 0,7 a 0,3 s.
+
+**Tests:** ninguno nuevo. La prueba que falta correr se ensayó contra un pooler simulado con PGlite y TLS, también roto a propósito de dos formas, y las detectó.
+
+**Deuda**
+
+- Ingreso de un rol propio por el pooler y `Sb-Forwarded-For`, en esta misma tarea. Hasta entonces, `INF-4` espera.
+
+---
+
 ## 2026-12-30 · `DEC-3` — Región de la base
 
 **Autor:** el autor decide, Claude Code documenta · **Estado:** parcial, falta confirmar la verificación en dos pasos y las contraseñas en el gestor

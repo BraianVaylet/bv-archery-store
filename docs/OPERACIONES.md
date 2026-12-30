@@ -30,7 +30,7 @@ Sin base, la API arranca igual y responde 503 en lo que la necesita. La cookie d
 | `SUPABASE_SECRET_KEY` | **Sí** | Clave `sb_secret_…`. Saltea RLS |
 | `RATING_LINK_SECRET` | **Sí** | Firma de los links de calificación |
 | `IP_HASH_SECRET` | **Sí** | HMAC de IP en reportes |
-| `CLIENT_IP_HEADER` | No | Cabecera confiable del proxy. Se define en `SPK-1` |
+| `CLIENT_IP_HEADER` | No | Cabecera del proxy con la IP real. En Railway, `x-real-ip`. En tu máquina va vacía: no hay proxy |
 | `MEDIA_CACHE_DIR`, `MEDIA_CACHE_MAX_MB` | No | Copia de fotos en disco |
 | `LOG_LEVEL`, `PORT` | No | |
 

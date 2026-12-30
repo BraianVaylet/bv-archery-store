@@ -12,4 +12,15 @@
 | Todo en São Paulo | La menor demora | Railway no tiene región ahí y Fly.io [ya no acepta aplicaciones nuevas](https://docs.fly.io/reference/regions) |
 | **Todo en Virginia** | Un solo viaje largo por pedido, del navegador a la API | Los datos quedan en Estados Unidos |
 
-**Consecuencias.** La región de un proyecto de Supabase no se cambia: mudarse es migrar a otro. La política de privacidad tiene que decir dónde están los datos (`DEC-4`). La demora real se mide en `SPK-1`.
+**Consecuencias.** La región de un proyecto de Supabase no se cambia: mudarse es migrar a otro. La política de privacidad tiene que decir dónde están los datos (`DEC-4`).
+
+**Demora medida en `SPK-1`** (2026-12-30, medianas):
+
+| Trayecto | Un viaje |
+|---|---|
+| Railway en Virginia → pooler | 2 ms |
+| Railway en San Francisco → pooler | 65 ms |
+| Argentina → pooler | 169 ms |
+| Argentina → API en Railway, con la conexión abierta | 173 ms |
+
+Los cinco viajes de una búsqueda suman unos 10 ms desde Virginia y unos 325 ms desde San Francisco. **Railway elige San Francisco si nadie le dice otra cosa:** la región se fija a mano, `us-east4-eqdc4a`. No se midió la transacción entera, que además suma lo que tarde la consulta.
