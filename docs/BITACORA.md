@@ -19,11 +19,12 @@ Las secciones vacías se omiten.
 
 ## 2026-12-30 · `DEC-3` — Región de la base
 
-**Autor:** el autor decide, Claude Code documenta · **Estado:** parcial, faltan crear los proyectos y la verificación en dos pasos
+**Autor:** el autor decide, Claude Code documenta · **Estado:** parcial, falta confirmar la verificación en dos pasos y las contraseñas en el gestor
 
 **Decisiones**
 
 - La base va en Virginia, al lado de la API ([ADR-011](adr/011-base-y-api-en-virginia.md)).
+- Los dos proyectos de Supabase quedaron en `us-east-1`, con Postgres 17, y el de Railway está creado. Se comprobó mirándolos, sin cambiar nada.
 
 **Desvíos**
 

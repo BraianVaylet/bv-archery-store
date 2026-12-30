@@ -57,7 +57,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **No frena** el desarrollo; sí `DEC-6` y el lanzamiento.
 
 ### `[~] DEC-3` · 👤 Cuentas y proyectos · P0
-*2026-12-30: región elegida y cuentas de Supabase y Railway creadas. Faltan los proyectos y la verificación en dos pasos.*
+*2026-12-30: región elegida y proyectos creados. Falta confirmar la verificación en dos pasos y que las contraseñas están en el gestor.*
 
 **Objetivo:** tener dónde correr.
 **Pasos:** dos proyectos en Supabase, `dev` y `prod`, región North Virginia (`us-east-1`, [ADR-011](adr/011-base-y-api-en-virginia.md)) · proyecto en Railway · verificación en dos pasos en Supabase, Railway y GitHub.
