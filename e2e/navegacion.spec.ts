@@ -107,8 +107,10 @@ test('FUN-A8: al perder la señal avisa y no toca la pantalla', async ({ page, c
 
 test('FUN-A15: con teclado se salta directo al contenido', async ({ page }) => {
   await page.goto('/');
-  await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Ir al contenido' });
+  // Playwright no espera nada antes de una tecla: sin página dibujada, el foco no va a ningún lado.
+  await expect(skip).toBeAttached();
+  await page.keyboard.press('Tab');
   await expect(skip).toBeFocused();
   await expect(skip).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Enter');
