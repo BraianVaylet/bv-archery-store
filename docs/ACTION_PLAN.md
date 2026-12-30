@@ -78,7 +78,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Recomendación:** dominio propio y Resend.
 **Listo cuando:** el dominio está comprado y verificado en el proveedor, con SPF, DKIM y DMARC.
 
-### `[ ] SPK-1` · Conexión, permisos e IP real · P0
+### `[~] SPK-1` · Conexión, permisos e IP real · P0
+*2026-12-30: contestadas la 2 y el certificado de la 1, en [ADR-003](adr/003-rol-propio-y-rls.md). Faltan el ingreso del rol por el pooler, la IP real, `Sb-Forwarded-For` y la demora desde Railway.*
+
 **Objetivo:** comprobar cuatro supuestos antes de construir encima. Código descartable.
 **Depende de:** `DEC-3`. **Referencia:** [ADR-003](adr/003-rol-propio-y-rls.md), [`SEGURIDAD.md`](SEGURIDAD.md) §8.
 **Preguntas**
