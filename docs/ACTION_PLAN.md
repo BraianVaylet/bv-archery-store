@@ -78,8 +78,8 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Recomendación:** dominio propio y Resend.
 **Listo cuando:** el dominio está comprado y verificado en el proveedor, con SPF, DKIM y DMARC.
 
-### `[~] SPK-1` · Conexión, permisos e IP real · P0
-*2026-12-30: casi todo contestado en [ADR-003](adr/003-rol-propio-y-rls.md) y [ADR-011](adr/011-base-y-api-en-virginia.md). 👤 Faltan el ingreso del rol por el pooler y `Sb-Forwarded-For`: con `.env` cargado, `node --env-file=.env packages/api/spikes/spk-1.ts`. Al cerrar se borra `packages/api/spikes/`.*
+### `[x] SPK-1` · Conexión, permisos e IP real · P0
+*Cerrada el 2026-12-30. Respuestas en [ADR-003](adr/003-rol-propio-y-rls.md) y [ADR-011](adr/011-base-y-api-en-virginia.md). La transacción desde Railway se estima; se midió el viaje.*
 
 **Objetivo:** comprobar cuatro supuestos antes de construir encima. Código descartable.
 **Depende de:** `DEC-3`. **Referencia:** [ADR-003](adr/003-rol-propio-y-rls.md), [`SEGURIDAD.md`](SEGURIDAD.md) §8.
@@ -385,7 +385,6 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 | Riesgo | Señal | Respuesta |
 |---|---|---|
-| El rol propio no entra por el pooler | `SPK-1` | Conexión de sesión en el puerto 5432 |
 | Los correos caen en spam | `SPK-2` | Otro proveedor, antes de la fase 2 |
 | Supabase se pausa igual | Workflow en rojo | Restaurar y evaluar el plan Pro |
 | Se llena el espacio de fotos | 700 MB | `BL-3`, o bajar el tamaño de `full` |

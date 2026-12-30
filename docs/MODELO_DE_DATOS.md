@@ -101,7 +101,7 @@ El rol `app_api` no es dueño de las tablas, no puede saltear RLS y tiene solo e
 
 ### Funciones con permisos elevados
 
-Son `security definer`, con `set search_path = ''` y ejecución revocada a `public`. Son las únicas puertas a datos que RLS oculta. Con `force row level security` solo funcionan si su dueño puede saltear RLS; `SPK-1` lo confirma con el rol `postgres` de Supabase.
+Son `security definer`, con `set search_path = ''` y ejecución revocada a `public`. Son las únicas puertas a datos que RLS oculta. Con `force row level security` solo funcionan si su dueño puede saltear RLS; el rol `postgres` de Supabase puede ([comprobado](adr/003-rol-propio-y-rls.md)).
 
 | Función | Devuelve | Controla |
 |---|---|---|

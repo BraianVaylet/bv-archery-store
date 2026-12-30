@@ -47,11 +47,12 @@ Las secciones vacías se omiten.
 
 ## 2026-12-30 · `SPK-1` — Conexión, permisos e IP real
 
-**Autor:** Claude Code · **Estado:** parcial, faltan las dos pruebas que usan claves
+**Autor:** Claude Code; el autor corrió las pruebas con claves · **Estado:** cerrada
 
 **Decisiones**
 
-- La IP del usuario sale de `X-Real-IP`.
+- La IP del usuario sale de `X-Real-IP`, y a Supabase Auth se le reenvía en `Sb-Forwarded-For`.
+- La conexión es la planeada: rol propio, pooler en modo transacción y certificado verificado. El plan B, en modo sesión, se descarta.
 - Lo que no necesita clave se probó con los conectores de Supabase y Railway. El rol y el esquema de prueba en `archery-dev` y la función en Railway se borraron al terminar.
 - La demora se midió con el pedido de cifrado de Postgres, que se contesta antes de iniciar sesión. Así no hizo falta llevar una clave a Railway.
 
@@ -63,12 +64,13 @@ Las secciones vacías se omiten.
 
 - Un test de punta a punta de `UI-4` apretaba Tab antes de que React dibujara la página y falló en CI. Ahora espera.
 - El test del ícono de 180 px pasaba los 5 segundos con todos los archivos a la vez: convertía el color en cada una de sus dos millones de muestras. Ahora lo convierte una vez; solo, bajó de 0,7 a 0,3 s.
+- La prueba con claves se cortó la primera vez. Lanzaba 150 transacciones juntas por cliente y desde Argentina la cola superaba los 5 segundos que espera el pool. De a 20 pasan. No afecta a la API: en Virginia el viaje es 80 veces más corto.
 
-**Tests:** ninguno nuevo. La prueba que falta correr se ensayó contra un pooler simulado con PGlite y TLS, también roto a propósito de dos formas, y las detectó.
+**Tests:** ninguno nuevo: era código descartable y ya se borró. Antes de correrla con claves se ensayó contra un pooler simulado con PGlite y TLS, también roto a propósito de dos formas, y las detectó.
 
 **Deuda**
 
-- Ingreso de un rol propio por el pooler y `Sb-Forwarded-For`, en esta misma tarea. Hasta entonces, `INF-4` espera.
+- `archery-dev` ya tiene activado el reenvío de IP. Falta en `archery-prod`, en `INF-4`.
 
 ---
 

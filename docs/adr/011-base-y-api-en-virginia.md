@@ -23,4 +23,4 @@
 | Argentina → pooler | 169 ms |
 | Argentina → API en Railway, con la conexión abierta | 173 ms |
 
-Los cinco viajes de una búsqueda suman unos 10 ms desde Virginia y unos 325 ms desde San Francisco. **Railway elige San Francisco si nadie le dice otra cosa:** la región se fija a mano, `us-east4-eqdc4a`. No se midió la transacción entera, que además suma lo que tarde la consulta.
+Los cinco viajes de una búsqueda suman unos 10 ms desde Virginia y unos 325 ms desde San Francisco. **Railway elige San Francisco si nadie le dice otra cosa:** la región se fija a mano, `us-east4-eqdc4a`. Desde Argentina, una transacción de cuatro viajes tardó 690 ms: sin los viajes quedan 17. En Virginia serían unos 25 ms, estimados: no se midió ahí para no llevar una clave a Railway.

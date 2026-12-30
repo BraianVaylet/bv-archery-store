@@ -47,4 +47,27 @@ La raíz de Supabase vence el 26 de abril de 2031.
 - `X-Real-IP` resistió también repetida, con una lista, vacía y pidiendo al proxy que la borre. En 20 pedidos con 20 IP inventadas llegó siempre la real, que coincide con la que ve un tercero.
 - `X_Real_IP`, con guion bajo, pasa sin tocar. Un servidor que junte guion y guion bajo confundiría las dos; Node no lo hace.
 
-**Falta confirmar**, porque hacen falta claves que carga el autor: que Supabase Auth cuenta por la IP de `Sb-Forwarded-For`, y que un rol propio inicia sesión por el pooler. Supabase lo documenta, con el usuario `[ROL].[PROYECTO]` ([documentación](https://supabase.com/docs/guides/database/connecting-to-postgres)). Si no lo aceptara, el plan B es la conexión de sesión en el puerto 5432.
+**Rol propio por el pooler y reenvío de la IP** (con las claves del autor, desde su máquina). La salida, sin recortar:
+
+```
+✔ 1. Un rol propio entra por el pooler (6543), verificando el certificado
+    entró como spk1_api; saltea RLS: no
+✔ 1. Con el certificado de otra autoridad no entra
+    SELF_SIGNED_CERT_IN_CHAIN self-signed certificate in certificate chain
+✔ 3. Supabase Auth cuenta por la IP de Sb-Forwarded-For
+    primera IP: 403, y 429 en el intento 31; segunda IP enseguida: 403
+✔ 2. El usuario de una transacción no pasa a la siguiente
+    20 pares, 20 en la misma conexión de la base, 0 con datos ajenos
+✔ 2. Tampoco con 320 transacciones de dos usuarios, de a 40 a la vez
+    16 conexiones de la base, 16 usadas por los dos, 0 respuestas ajenas
+✔ 2. Una función security definer ve las filas que RLS oculta
+    hay 2 filas; el rol ve 0 y la función 2
+· 4. Desde esta máquina (medianas)
+    un viaje 168.5 ms; una transacción de 4 viajes 690.4 ms; sin los viajes quedan 16.5 ms
+· 2. Contraste: con set_config de sesión (false en vez de true)
+    el otro cliente recibió el usuario ajeno 20 de 20 veces
+```
+
+- El usuario es `[ROL].[PROYECTO]` ([documentación](https://supabase.com/docs/guides/database/connecting-to-postgres)).
+- El reenvío necesita la clave secreta y «Enable IP address forwarding» activado en el proyecto. Verificar un código admite 30 intentos seguidos por IP.
+- El contraste muestra lo que evita el `true` de `set_config`: con `false`, el usuario se filtró siempre.
