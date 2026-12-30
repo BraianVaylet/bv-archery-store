@@ -124,7 +124,7 @@ create policy delete_all on app.storage_trash for delete to app_api using (true)
 -- Reglas
 
 create function app.guard_listing() returns trigger
-language plpgsql set search_path = ''
+language plpgsql set search_path = pg_catalog, pg_temp
 as $$
 begin
   if new.status <> old.status then
@@ -148,7 +148,7 @@ create trigger guard before update on app.listings
 
 -- Al eliminar se van el celular y las fotos; los archivos quedan en la cola.
 create function app.clean_deleted_listing() returns trigger
-language plpgsql security definer set search_path = ''
+language plpgsql security definer set search_path = pg_catalog, pg_temp
 as $$
 begin
   delete from app.listing_contacts where listing_id = new.id;
@@ -159,7 +159,7 @@ create trigger clean after update of status on app.listings
   for each row when (new.status = 'deleted') execute function app.clean_deleted_listing();
 
 create function app.guard_photo() returns trigger
-language plpgsql set search_path = ''
+language plpgsql set search_path = pg_catalog, pg_temp
 as $$
 begin
   if old.listing_id is not null and new.listing_id is distinct from old.listing_id then
@@ -171,7 +171,7 @@ create trigger guard before update on app.listing_photos
   for each row execute function app.guard_photo();
 
 create function app.queue_deleted_photo() returns trigger
-language plpgsql security definer set search_path = ''
+language plpgsql security definer set search_path = pg_catalog, pg_temp
 as $$
 begin
   insert into app.storage_trash (storage_key) values (old.storage_key) on conflict do nothing;

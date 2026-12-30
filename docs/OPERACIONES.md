@@ -34,7 +34,7 @@ Sin base, la API arranca igual y responde 503 en lo que la necesita. La cookie d
 | `MEDIA_CACHE_DIR`, `MEDIA_CACHE_MAX_MB` | No | Copia de fotos en disco |
 | `LOG_LEVEL`, `PORT` | No | |
 
-`DATABASE_ADMIN_URL`, con el dueño de las tablas, solo se usa desde tu máquina para migrar y moderar. **No se carga en Railway.**
+`DATABASE_ADMIN_URL`, con el dueño de las tablas, solo se usa desde tu máquina. Es la del «Session pooler», puerto 5432. **No se carga en Railway.** La de `.env` es siempre la de `dev`, para `pnpm test:supabase`. Cómo se modera en `prod` sin dejar ahí la suya se define en `BE-13`.
 
 **Generar un secreto:** 32 bytes al azar, uno distinto para cada variable y cada entorno.
 
@@ -47,7 +47,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'
 ## 3. Publicar una versión
 
 1. CI en verde sobre `main`.
-2. Si hay migraciones, van primero: `supabase db push` desde tu máquina contra `dev`, prueba, y después contra `prod`.
+2. Si hay migraciones, van primero, de a un proyecto (§9): `dev`, `pnpm test:supabase`, y recién después `prod`.
 3. Railway construye la imagen y la cambia cuando `/api/health` responde.
 4. Verificar: entrar, buscar, abrir una publicación y `GET /api/keepalive`.
 
@@ -139,3 +139,42 @@ Los logs de Supabase duran un día en el plan gratuito. Los propios quedan en Ra
 **Subió algo que no debe estar**
 1. `pnpm moderar ocultar <shortId> --motivo "…"`.
 2. Responder a quien avisó, si dejó contacto.
+
+## 9. Configurar un proyecto de Supabase
+
+Una vez en cada uno, en este orden. Lo que no se puede guardar en el repositorio está acá, para poder repetirlo.
+
+| Paso | Dónde | Cómo se comprueba |
+|---|---|---|
+| Apagar la Data API | Integrations › Data API › «Enable Data API» | `GET /rest/v1/nada` deja de contestar `PGRST205`, que quiere decir «prendida, y no encuentro esa tabla» |
+| Migrar | Ver abajo | La lista de versiones es la de `supabase/migrations/` |
+| Marcar la base, **solo en `dev`** | `comment on database postgres is 'desarrollo:<proyecto>'` | Sin la marca, `pnpm test:supabase` no corre |
+| Contraseña de `app_api` | `pnpm clave-base` y SQL Editor | La API entra por el pooler |
+| Exigir conexión cifrada | Database › Settings › SSL Configuration | A la vista. La base se reinicia |
+| Correo obligatorio | Authentication › Sign In / Providers › Email › «Confirm email» | `mailer_autoconfirm` es `false` |
+| Código de 6 dígitos, 900 segundos | El mismo panel: «Email OTP Length» y «Email OTP Expiration» | En `dev`, `pnpm test:supabase`; en `prod`, a la vista |
+| Reenvío de IP | Authentication › Rate Limits › «Enable IP address forwarding» | A la vista |
+| Deshabilitar `anon` y `service_role` | Settings › API Keys › Legacy | Responden 401. La `sb_secret_…` sigue andando |
+| Borrar la clave `sb_publishable_…`, al final | Settings › API Keys | Nadie la usa: el navegador no habla con Supabase |
+
+El bucket `photos` no está en la lista porque lo crea una migración: así es igual en los dos.
+
+**Migrar.** Las aplica Claude Code con el conector de Supabase, de a un proyecto y con tu aprobación cada vez. Cada una queda anotada en `supabase_migrations.schema_migrations` con la versión de su archivo, y se compara su texto con el del repositorio. Como el registro es el mismo que usa la herramienta oficial, `supabase db push` también sirve.
+
+**Comprobar `prod`.** `pnpm test:supabase` no corre ahí, a propósito. Esta consulta, de solo lectura, tiene que devolver `true` en todo:
+
+```sql
+select
+  (select bool_and(relrowsecurity and relforcerowsecurity and relowner = 'postgres'::regrole)
+   from pg_class where relnamespace = 'app'::regnamespace and relkind = 'r') as tablas_protegidas,
+  (select not (rolsuper or rolbypassrls or rolcreaterole or rolcreatedb)
+   from pg_roles where rolname = 'app_api') as rol_sin_privilegios,
+  (select bool_and(not has_schema_privilege(r, 'app', 'usage'))
+   from unnest(array['anon', 'authenticated', 'service_role', 'authenticator']) r) as esquema_cerrado,
+  (select not public from storage.buckets where id = 'photos') as bucket_privado,
+  not exists (select 1 from pg_policies where schemaname = 'storage') as sin_politicas,
+  (select shobj_description(oid, 'pg_database') not like 'desarrollo%'
+   from pg_database where datname = current_database()) as sin_marca_de_desarrollo;
+```
+
+**La contraseña de `app_api` no se escribe en un `alter role`.** Supabase anota en sus logs cada cambio de ese tipo, completo. `pnpm clave-base` la inventa, la cifra en tu máquina y deja en el portapapeles el SQL, que ya no sirve para entrar, y después la línea `DATABASE_URL`. No muestra nada secreto en la pantalla. Si usás el historial del portapapeles (Win + V) o lo sincronizás entre dispositivos, borralo al terminar.

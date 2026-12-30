@@ -25,6 +25,13 @@ const SUPABASE = `
   create role supabase_auth_admin;
   grant usage on schema auth to supabase_auth_admin;
   grant select, delete on auth.users to supabase_auth_admin;
+  create schema storage;
+  create table storage.buckets (
+    id text primary key, name text not null unique, public boolean default false,
+    file_size_limit bigint, allowed_mime_types text[]
+  );
+  grant usage on schema storage to migrator;
+  grant all on storage.buckets to migrator;
 `;
 
 export interface TestDb extends Database {

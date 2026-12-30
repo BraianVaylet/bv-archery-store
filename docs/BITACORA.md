@@ -17,6 +17,20 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-30 · `INF-4` — Configurar Supabase
+
+**Autor:** Claude Code; el autor hizo los pasos del panel · **Estado:** parcial
+
+**Decisiones**
+
+- La contraseña de `app_api` se cifra antes de mandarla (`pnpm clave-base`). Supabase anota en sus logs cada `alter role` completo, y ahí quedaría en texto. Es lo que hace `\password` de psql, que no está instalado.
+- El bucket se crea con una migración y no en el panel: así los dos proyectos son iguales y sale solo al restaurar una copia. Admite WebP y JPEG, lo que genera la API, y hasta 10 MB, el tope de subida que ya existía.
+- Las funciones de la base pasan de `search_path = ''` a `pg_catalog, pg_temp`. Con la ruta vacía, quien ejecutara SQL como `app_api` podía crear un tipo `uuid` falso y correr código como el dueño de las tablas, salteando RLS. Lo encontró `security-reviewer`; el ataque quedó como test. Se corrigió en los archivos porque todavía no estaban aplicados en ningún lado.
+- `pnpm test:supabase` solo corre si la base dice que es la de desarrollo de ese proyecto. Una lista de proyectos prohibidos falla abierta el día que nadie la actualiza; una marca que falta, no.
+- Las migraciones las aplica el conector de Supabase. La alternativa, `supabase db push`, pide otra herramienta y la clave de administración de producción en esta máquina.
+
+---
+
 ## 2026-12-30 · `BE-1` — Límites de uso
 
 **Autor:** Claude Code · **Estado:** cerrada

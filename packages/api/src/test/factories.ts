@@ -7,14 +7,22 @@ import type {
   ListingStatus,
   Province,
 } from '@bas/shared';
-import type { TestDb } from './db.ts';
+
+interface AdminTx {
+  query<Row>(sql: string, params?: unknown[]): Promise<{ rows: Row[] }>;
+}
+
+/** Una base a la que se entra como dueño: PGlite o el proyecto de desarrollo. */
+interface TestBase {
+  admin: AdminTx & { transaction<T>(run: (tx: AdminTx) => Promise<T>): Promise<T> };
+}
 
 /** Datos de prueba escritos como superusuario. Nada de nombres ni celulares reales. */
 
 let sequence = 0;
 const next = () => String(++sequence).padStart(6, '0');
 
-export async function createUser(db: TestDb, displayName = 'Ana Prueba'): Promise<string> {
+export async function createUser(db: TestBase, displayName = 'Ana Prueba'): Promise<string> {
   const { rows } = await db.admin.query<{ id: string }>(
     `with u as (insert into auth.users (email) values ($1) returning id)
      insert into app.profiles (id, display_name, terms_version, terms_accepted_at)
@@ -56,7 +64,7 @@ interface ListingOptions {
 }
 
 export async function createListing(
-  db: TestDb,
+  db: TestBase,
   {
     sellerId,
     status = 'active',
@@ -110,7 +118,7 @@ export async function createListing(
     const photoId = await one(
       `insert into app.listing_photos (owner_id, listing_id, position, storage_key, width, height, bytes)
        values ($1, $2, 0, $3, 800, 600, 1000) returning id`,
-      [owner, id, `foto-${n}`],
+      [owner, id, `prueba/${n}`],
     );
     await tx.query('insert into app.listing_contacts values ($1, $2)', [id, phone]);
     const saleId =
@@ -126,11 +134,11 @@ export async function createListing(
 }
 
 /** Una foto subida y sin publicar. */
-export async function createPhoto(db: TestDb, ownerId: string): Promise<string> {
+export async function createPhoto(db: TestBase, ownerId: string): Promise<string> {
   const { rows } = await db.admin.query<{ id: string }>(
     `insert into app.listing_photos (owner_id, storage_key, width, height, bytes)
      values ($1, $2, 800, 600, 1000) returning id`,
-    [ownerId, `foto-${next()}`],
+    [ownerId, `prueba/${next()}`],
   );
   return rows[0]?.id ?? '';
 }

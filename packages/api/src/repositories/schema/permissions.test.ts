@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestDb, type TestDb } from '../../test/db.ts';
 import { createListing, createPhoto, createUser, type TestListing } from '../../test/factories.ts';
-import { withUser } from '../database.ts';
+import { type Tx, withUser } from '../database.ts';
 
 const DENIED = { code: '42501' };
 
@@ -94,13 +94,41 @@ describe('todas las tablas', () => {
 });
 
 describe('funciones', () => {
-  it('las de permisos elevados fijan `search_path`', async () => {
+  it('todas buscan primero en el sistema y al final en lo temporal', async () => {
     const { rows } = await db.admin.query<{ proname: string }>(
       `select proname from pg_proc
        where pronamespace = 'app'::regnamespace
-         and not coalesce(proconfig @> array['search_path=""'], false)`,
+         and not coalesce(proconfig @> array['search_path=pg_catalog, pg_temp'], false)`,
     );
     expect(rows).toEqual([]);
+  });
+
+  // Con `search_path = ''`, Postgres busca los tipos primero en `pg_temp`, donde cualquiera escribe:
+  // un `uuid` falso haría correr código ajeno como el dueño de las tablas.
+  it('un tipo falso no hace correr código ajeno con permisos elevados', async () => {
+    const fake = (tx: Tx, type: string) =>
+      tx.query(
+        `create domain pg_temp.${type} as pg_catalog.${type} check (pg_temp.spy(value::pg_catalog.text))`,
+      );
+    const users = await withUser(db, beto, async (tx) => {
+      await tx.query('create temp table seen (who pg_catalog.text)');
+      await tx.query('grant all on seen to public');
+      await tx.query(`create function pg_temp.spy(value pg_catalog.text) returns pg_catalog.bool
+        language plpgsql as $$ begin
+          insert into pg_temp.seen values (current_user); return true;
+        end $$`);
+      for (const type of ['uuid', 'text', 'int4', 'bytea', 'timestamptz']) await fake(tx, type);
+
+      await tx.query('select app.uid(), app.fold($1)', ['Ñandú']);
+      await tx.query('select * from app.contact_for($1)', [active.shortId]);
+      await tx.query('select * from app.seller_stats($1)', [ana]);
+      await tx.query('select * from app.rating_link_info($1)', [sold.saleId]);
+      await tx.query('select * from app.search_listings($1, 0.4)', [['mira']]);
+      await tx.query(`select * from app.session_resolve('\\x01')`);
+      await tx.query('update app.listing_photos set position = position');
+      return (await tx.query('select distinct who from pg_temp.seen')).rows;
+    });
+    expect(users).toEqual([]);
   });
 
   it('nadie más que `app_api` puede ejecutarlas', async () => {

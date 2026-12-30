@@ -101,7 +101,7 @@ El rol `app_api` no es dueño de las tablas, no puede saltear RLS y tiene solo e
 
 ### Funciones con permisos elevados
 
-Son `security definer`, con `set search_path = ''` y ejecución revocada a `public`. Son las únicas puertas a datos que RLS oculta. Con `force row level security` solo funcionan si su dueño puede saltear RLS; el rol `postgres` de Supabase puede ([comprobado](adr/003-rol-propio-y-rls.md)).
+Son `security definer`, con ejecución revocada a `public`. **Toda función de `app`, elevada o no, lleva `set search_path = pg_catalog, pg_temp`.** Con la ruta vacía, Postgres busca los tipos primero en `pg_temp`, donde cualquiera puede crear: un `uuid` falso haría correr código ajeno como el dueño de las tablas. Son las únicas puertas a datos que RLS oculta. Con `force row level security` solo funcionan si su dueño puede saltear RLS; el rol `postgres` de Supabase puede ([comprobado](adr/003-rol-propio-y-rls.md)).
 
 | Función | Devuelve | Controla |
 |---|---|---|
@@ -144,4 +144,5 @@ Son `security definer`, con `set search_path = ''` y ejecución revocada a `publ
 - `supabase/migrations/AAAAMMDDHHMMSS_nombre.sql`, solo hacia adelante. Una migración aplicada no se edita.
 - Cambios que rompen van en dos pasos: primero agregar, desplegar, después quitar.
 - Los tests aplican las mismas migraciones sobre PGlite, con un esquema `auth` mínimo de reemplazo.
-- La contraseña de `app_api` no va en la migración: se define a mano al crear el proyecto (`INF-4`).
+- La contraseña de `app_api` no va en la migración: se define con `pnpm clave-base` en cada proyecto ([`OPERACIONES.md`](OPERACIONES.md) §9).
+- El bucket `photos` también se crea con una migración. Es privado y no tiene políticas: solo entra la API.

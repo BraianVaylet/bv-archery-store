@@ -26,7 +26,7 @@ alter table app.sessions enable row level security;
 alter table app.sessions force row level security;
 
 create function app.session_create(p_id_hash bytea, p_user_id uuid) returns void
-language sql security definer set search_path = ''
+language sql security definer set search_path = pg_catalog, pg_temp
 as $$
   insert into app.sessions (id_hash, user_id, expires_at)
   values (p_id_hash, p_user_id, now() + interval '90 days')
@@ -35,7 +35,7 @@ $$;
 -- El último uso se anota como mucho una vez por hora: evita una escritura en cada pedido.
 create function app.session_resolve(p_id_hash bytea)
 returns table (user_id uuid, display_name text, email text)
-language sql security definer set search_path = ''
+language sql security definer set search_path = pg_catalog, pg_temp
 as $$
   update app.sessions s set last_seen_at = now()
   where s.id_hash = p_id_hash and s.expires_at > now()
@@ -51,11 +51,11 @@ as $$
 $$;
 
 create function app.session_revoke(p_id_hash bytea) returns void
-language sql security definer set search_path = ''
+language sql security definer set search_path = pg_catalog, pg_temp
 as $$ delete from app.sessions where id_hash = p_id_hash $$;
 
 create function app.session_revoke_all(p_user_id uuid) returns void
-language sql security definer set search_path = ''
+language sql security definer set search_path = pg_catalog, pg_temp
 as $$ delete from app.sessions where user_id = p_user_id $$;
 
 revoke all on all functions in schema app from public;
