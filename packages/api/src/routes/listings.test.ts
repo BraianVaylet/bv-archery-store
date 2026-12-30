@@ -1,4 +1,4 @@
-import { LIMITS } from '@bas/shared';
+import { LIMITS, USAGE } from '@bas/shared';
 import type { listingPage } from '@bas/shared/schemas';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app.ts';
@@ -16,14 +16,16 @@ let sellerId: string;
 
 beforeAll(async () => {
   db = await createTestDb();
-  app = createApp({
-    appUrl: 'https://ejemplo.test',
-    logger: createLogger('silent'),
-    services: createServices(db),
-  });
 });
 afterAll(() => db.close());
 beforeEach(async () => {
+  // Una por test: los límites de uso se cuentan en cada una.
+  app = createApp({
+    appUrl: 'https://ejemplo.test',
+    logger: createLogger('silent'),
+    clientIp: { header: 'X-Real-IP', hashSecret: 'prueba' },
+    services: createServices(db),
+  });
   await db.admin.query('truncate app.profiles cascade');
   sellerId = await createUser(db);
 });
@@ -369,6 +371,19 @@ describe('GET /api/listings', () => {
         otherCurrencyTotal: 3,
       });
     });
+  });
+});
+
+describe('límite de uso', () => {
+  it('buscar y ver las marcas suman a la misma cuenta, por IP', async () => {
+    const statusOf = async (path: string, ip = '203.0.113.7') =>
+      (await app.request(path, { headers: { 'X-Real-IP': ip } })).status;
+    const [{ max }] = USAGE.search;
+    for (let use = 1; use < max; use++) await statusOf('/api/brands');
+    expect(await statusOf('/api/listings')).toBe(200);
+    expect(await statusOf('/api/listings')).toBe(429);
+    expect(await statusOf('/api/brands')).toBe(429);
+    expect(await statusOf('/api/listings', '203.0.113.8')).toBe(200);
   });
 });
 

@@ -17,6 +17,34 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-30 · `BE-1` — Límites de uso
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- La ventana corre con cada uso, en lugar de reiniciarse cada tanto. Con una fija, dos tandas pegadas al borde pasan las dos. Cuesta guardar la hora de cada uso: 17 MB con la búsqueda llena.
+- Lo que solo cuenta si falla se anota antes y se deshace si salió bien. Al revés, cien contraseñas probadas a la vez pasarían todas.
+- En IPv6 se cuenta la red /64, no la dirección: cada casa tiene trillones para rotar.
+- Sin una IP válida, todos comparten una cuenta. La alternativa, no limitar, premia a quien la esconde.
+- Los límites y los logs ven la red con hash, nunca la IP. El hash lleva secreto porque las IPv4 se pueden probar todas.
+- Publicada, la API no arranca sin `CLIENT_IP_HEADER` e `IP_HASH_SECRET`, y rechaza `X-Forwarded-For` y `Forwarded`: son listas, y parte la puede escribir quien pide.
+- Las marcas de los filtros comparten la cuenta de la búsqueda.
+
+**Desvíos**
+
+- Se cerró con `SPK-1` abierta. Lo que necesitaba de ahí, qué cabecera trae la IP real, ya está comprobado.
+
+**Tests:** 60 nuevos, de API y de documentos. Se rompió el código de 22 formas: los tests atraparon 20, una no cambia nada y la otra mostró que faltaba un caso, ya agregado. Con el servidor real, 130 pedidos a la vez con otra `X-Forwarded-For` cada uno: pasaron 120. Falta verlo detrás de Railway, en `INF-6`.
+
+**Deuda**
+
+- Al pasar el límite de la búsqueda se ve «Algo salió mal. Probá de nuevo.»: ninguna spec dice qué mostrar. Decide el autor.
+- Los logs guardan ahora la red con hash. Sumarlo a la política de privacidad, en `DEC-4`.
+- El test de punta a punta `EXP-A9`, de `FE-6`, falló una vez en escritorio: al pasar a dólares, el «Desde» en pesos quedó en la dirección. Después pasó 30 de 30, y no se reprodujo frenando la CPU ni bloqueando la página. Sospecha sin confirmar: el reloj de 300 ms de `useDraft`. Si es eso, también le puede pasar a una persona.
+
+---
+
 ## 2026-12-30 · `SPK-1` — Conexión, permisos e IP real
 
 **Autor:** Claude Code · **Estado:** parcial, faltan las dos pruebas que usan claves

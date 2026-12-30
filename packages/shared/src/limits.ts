@@ -1,7 +1,11 @@
-/**
- * Todos los topes del producto. Los números salen de las specs; el ID dice de cuál.
- * Los límites de uso por IP o correo son de la API y se suman en BE-1.
- */
+const MINUTE = 60;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** CTA-A7. Cada cuánto se puede pedir otro código. */
+const RESEND_AFTER = MINUTE;
+
+/** Todos los topes del producto. Los números salen de las specs; el ID dice de cuál. */
 export const LIMITS = {
   /** Cuerpo JSON de un pedido. La publicación más larga posible no llega a 20 kB. */
   request: { maxJsonBytes: 64 * 1024 },
@@ -13,7 +17,7 @@ export const LIMITS = {
   /** CTA-A2. El máximo es en bytes: bcrypt ignora lo que sigue. */
   password: { minLength: 8, maxBytes: 72 },
   /** CTA-A3, CTA-A7 */
-  code: { digits: 6, resendAfterSeconds: 60 },
+  code: { digits: 6, resendAfterSeconds: RESEND_AFTER },
   /** CTA-A11 */
   session: { idleDays: 30, maxDays: 90 },
 
@@ -59,3 +63,36 @@ export const LIMITS = {
   /** CAL-A2, CAL-A8, PER-A5 */
   rating: { linkDays: 90, commentMax: 500, pageSize: 10 },
 } as const;
+
+/** Hasta `max` veces en cualquier tramo de `seconds` segundos. */
+export interface Allowance {
+  max: number;
+  seconds: number;
+}
+
+/**
+ * Límites de uso, en el orden de docs/SEGURIDAD.md §8, que dice por qué clave se cuenta cada uno.
+ * El de publicar está en `LIMITS.listings`: lo cuenta la base.
+ */
+export const USAGE = {
+  /** CTA-A10. Solo los fallidos. */
+  signInByAccount: [{ max: 5, seconds: 15 * MINUTE }],
+  signInByNetwork: [{ max: 30, seconds: 15 * MINUTE }],
+  /** Registro, reenvío y recuperación, sumados. */
+  accountEmails: [{ max: 5, seconds: HOUR }],
+  /** CTA-A7 */
+  sendCode: [
+    { max: 1, seconds: RESEND_AFTER },
+    { max: 5, seconds: DAY },
+  ],
+  tryCode: [{ max: 5, seconds: 15 * MINUTE }],
+  /** DET-A7 */
+  contact: [
+    { max: 20, seconds: HOUR },
+    { max: 60, seconds: DAY },
+  ],
+  uploadPhoto: [{ max: 40, seconds: HOUR }],
+  /** MOD-A2 */
+  report: [{ max: 10, seconds: DAY }],
+  search: [{ max: 120, seconds: MINUTE }],
+} as const satisfies Record<string, readonly Allowance[]>;
