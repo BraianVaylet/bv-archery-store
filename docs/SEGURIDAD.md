@@ -124,7 +124,7 @@ La cámara se abre desde el selector de archivos, que no necesita ese permiso.
 - La red se guarda como HMAC-SHA256 con `IP_HASH_SECRET`, recortado a 16 caracteres. Sin secreto alcanzaría con probar todas las IPv4.
 - **Se guardan en memoria:** hay un solo proceso. Con más de uno habría que moverlos a la base. Reiniciar los vacía. Cada límite recuerda hasta 10.000 claves; al llenarse olvida la que hace más que no se usa.
 - **La IP real** viene de `X-Real-IP`, que el proxy de Railway pisa siempre ([comprobado](adr/003-rol-propio-y-rls.md)). Las demás se pueden falsear. Con otro proxy adelante, como un CDN, traería la IP de ese proxy: habría que volver a elegir.
-- **Supabase Auth también limita por IP** y ve la de nuestro servidor. Hay que reenviar la del usuario con `Sb-Forwarded-For` y la clave secreta, y activarlo en el proyecto. Si no, una sola persona registrándose en masa bloquea a todos ([documentación](https://supabase.com/docs/guides/auth/rate-limits)).
+- **Supabase Auth también limita por IP** y ve la de nuestro servidor. Hay que reenviar la del usuario con `Sb-Forwarded-For` y la clave secreta, y activarlo en el proyecto ([comprobado](adr/003-rol-propio-y-rls.md)). Si no, una sola persona registrándose en masa bloquea a todos ([documentación](https://supabase.com/docs/guides/auth/rate-limits)).
 
 ## 9. Riesgos aceptados
 
