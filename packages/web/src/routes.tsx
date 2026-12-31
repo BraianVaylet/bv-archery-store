@@ -3,6 +3,7 @@ import { PageLoading } from './components/PageStates.tsx';
 import { GuestOnly, RequireSession } from './components/SessionGates.tsx';
 import { Shell } from './components/Shell.tsx';
 import { Explore } from './pages/Explore.tsx';
+import { Filters } from './pages/Filters.tsx';
 import { NotFound } from './pages/NotFound.tsx';
 import { Provisional } from './pages/Provisional.tsx';
 import { RouteError } from './pages/RouteError.tsx';
@@ -18,7 +19,7 @@ export const routes: RouteObject[] = [
         HydrateFallback: PageLoading,
         children: [
           { path: '/', Component: Explore },
-          { path: '/filtros', element: <Provisional title="Filtros" /> },
+          { path: '/filtros', Component: Filters, handle: { hasOwnActions: true } },
           { path: '/p/:shortId/:slug?', element: <Provisional title="Publicación" /> },
           { path: '/vendedor/:sellerId', element: <Provisional title="Vendedor" /> },
           { path: '/calificar/:token', element: <Provisional title="Calificar" /> },

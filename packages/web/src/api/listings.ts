@@ -1,6 +1,6 @@
 import { type Search, searchEntries } from '@bas/shared';
-import type { listingPage } from '@bas/shared/schemas';
-import { infiniteQueryOptions, keepPreviousData } from '@tanstack/react-query';
+import type { brandList, listingPage } from '@bas/shared/schemas';
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { request } from './client.ts';
 
 export type ListingPage = ReturnType<typeof listingPage.parse>;
@@ -33,3 +33,10 @@ export const listingsQuery = (search: Search) => {
     gcTime: 30 * MINUTE,
   });
 };
+
+/** EXP-A10 */
+export const brandsQuery = queryOptions({
+  queryKey: ['brands'],
+  queryFn: ({ signal }) => request<ReturnType<typeof brandList.parse>>('/api/brands', { signal }),
+  staleTime: 5 * MINUTE,
+});

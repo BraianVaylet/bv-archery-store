@@ -114,3 +114,18 @@ test('FUN-A15: con teclado se salta directo al contenido', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
 });
+
+test('abrir otra dirección en la misma pestaña empieza arriba; recargar, no', async ({ page }) => {
+  const list = page.getByRole('main').getByRole('listitem');
+  const scroll = () => page.evaluate(() => window.scrollY);
+  await page.goto('/');
+  await expect(list).toHaveCount(20);
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await page.reload();
+  await expect.poll(scroll).toBeGreaterThan(0);
+
+  await page.goto('/?category=bows');
+  await expect(list).toHaveCount(20);
+  await page.evaluate(() => document.fonts.ready);
+  expect(await scroll()).toBe(0);
+});

@@ -76,3 +76,7 @@ export const SearchIcon = () => (
 export const FilterIcon = () => (
   <NavIcon path="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M8 14.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5" />
 );
+
+export const CloseIcon = ({ className }: { className?: string }) => (
+  <NavIcon className={className} path="M6 6l12 12M18 6L6 18" />
+);
