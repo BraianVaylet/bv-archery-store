@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
 import { createLogger } from './infra/logger.ts';
 import { readBody } from './middleware/body.ts';
+import { limitByNetwork } from './middleware/limits.ts';
 import { createServices } from './services/index.ts';
 
 const APP_URL = 'https://ejemplo.test';
@@ -11,22 +12,28 @@ const SECRETS = {
   email: 'persona@ejemplo.test',
   phone: '+5492910000001',
   cookie: 'q83vEjRWeJASNFZ4kBI0VniQEjRWeJASNFZ4kBI0Vng',
+  ip: '203.0.113.7',
 };
 
 let logs: string[];
 let app: ReturnType<typeof createApp>;
 
-beforeEach(() => {
-  logs = [];
-  app = createApp({
+const start = (hashSecret = 'prueba') =>
+  createApp({
     appUrl: APP_URL,
     logger: createLogger('info', (line) => logs.push(line)),
+    web: null,
+    clientIp: { header: 'X-Real-IP', hashSecret },
     services: createServices({
       transaction: async () => {
         throw Object.assign(new AppError('UNAVAILABLE'), { cause: new Error('sin base') });
       },
     }),
   });
+
+beforeEach(() => {
+  logs = [];
+  app = start();
   app.get('/api/prueba/falla', () => {
     throw new Error(`no se pudo escribir a ${SECRETS.email} ni a ${SECRETS.phone}`);
   });
@@ -180,6 +187,59 @@ describe('cuerpo', () => {
   });
 });
 
+describe('límites de uso por IP', () => {
+  const limited = async (ip: string | null, headers: Record<string, string> = {}) =>
+    app.request('/api/prueba/limitada', {
+      headers: { ...headers, ...(ip !== null && { 'X-Real-IP': ip }) },
+    });
+  beforeEach(() => {
+    const limit = limitByNetwork([{ max: 2, seconds: 60 }]);
+    app.get('/api/prueba/limitada', limit, (c) => c.body(null, 204));
+  });
+
+  it('pasado el tope da 429 y dice cuándo volver', async () => {
+    expect((await limited(SECRETS.ip)).status).toBe(204);
+    expect((await limited(SECRETS.ip)).status).toBe(204);
+    const response = await limited(SECRETS.ip);
+    expect(response.status).toBe(429);
+    expect(await errorOf(response)).toEqual({
+      code: 'RATE_LIMITED',
+      requestId: expect.any(String),
+    });
+    expect(response.headers.get('Retry-After')).toBe('60');
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('otra IP no se entera', async () => {
+    for (let use = 0; use < 3; use++) await limited(SECRETS.ip);
+    expect((await limited('203.0.113.8')).status).toBe(204);
+  });
+
+  it('una cabecera inventada no lo esquiva', async () => {
+    const forge = (use: number) => ({
+      'X-Forwarded-For': `198.51.100.${use}`,
+      Forwarded: `for=198.51.100.${use}`,
+      'X-Client-IP': `198.51.100.${use}`,
+      'CF-Connecting-IP': `198.51.100.${use}`,
+      'True-Client-IP': `198.51.100.${use}`,
+      X_Real_IP: `198.51.100.${use}`,
+    });
+    for (let use = 0; use < 2; use++) await limited(SECRETS.ip, forge(use));
+    expect((await limited(SECRETS.ip, forge(9))).status).toBe(429);
+  });
+
+  it('cambiar de dirección dentro de la misma red IPv6 tampoco', async () => {
+    for (let use = 0; use < 2; use++) await limited(`2001:db8:1:2::${use}`);
+    expect((await limited('2001:db8:1:2:ffff::9')).status).toBe(429);
+    expect((await limited('2001:db8:1:3::9')).status).toBe(204);
+  });
+
+  it('sin una IP válida comparten una sola cuenta', async () => {
+    for (const ip of [null, 'cualquiera']) await limited(ip);
+    expect((await limited('otra cosa')).status).toBe(429);
+  });
+});
+
 describe('logs', () => {
   it('anotan qué pasó, con la ruta y no la dirección', async () => {
     await app.request(`/api/prueba/link/${SECRETS.cookie}`, {
@@ -195,8 +255,42 @@ describe('logs', () => {
     });
   });
 
-  it('no aparecen correo, celular, cookie ni token', async () => {
+  describe('la IP va con hash', () => {
+    const hashOf = async (headers: Record<string, string>, path = '/api/health') => {
+      await app.request(path, { headers });
+      return JSON.parse(logs.at(-1) ?? '').ipHash;
+    };
+
+    it('la misma da siempre lo mismo, y otra da otra cosa', async () => {
+      const hash = await hashOf({ 'X-Real-IP': SECRETS.ip });
+      expect(hash).toMatch(/^[0-9a-f]{16}$/);
+      expect(await hashOf({ 'X-Real-IP': SECRETS.ip })).toBe(hash);
+      expect(await hashOf({ 'X-Real-IP': '203.0.113.8' })).not.toBe(hash);
+    });
+
+    it('está también cuando el pedido falla o se rechaza', async () => {
+      const hash = await hashOf({ 'X-Real-IP': SECRETS.ip });
+      expect(await hashOf({ 'X-Real-IP': SECRETS.ip }, '/api/prueba/falla')).toBe(hash);
+      await post('{}', { Origin: 'https://otro.test', 'X-Real-IP': SECRETS.ip });
+      expect(JSON.parse(logs.at(-1) ?? '')).toMatchObject({ status: 403, ipHash: hash });
+    });
+
+    it('depende del secreto', async () => {
+      const hash = await hashOf({ 'X-Real-IP': SECRETS.ip });
+      app = start('otro secreto');
+      expect(await hashOf({ 'X-Real-IP': SECRETS.ip })).not.toBe(hash);
+    });
+
+    it('si el proxy no la mandó, es nula', async () => {
+      expect(await hashOf({})).toBeNull();
+      expect(await hashOf({ 'X-Real-IP': 'cualquiera' })).toBeNull();
+      expect(await hashOf({ 'X-Forwarded-For': SECRETS.ip })).toBeNull();
+    });
+  });
+
+  it('no aparecen correo, celular, cookie, token ni IP', async () => {
     const headers = {
+      'X-Real-IP': SECRETS.ip,
       Origin: APP_URL,
       'Content-Type': 'application/json',
       Cookie: `__Host-bas_session=${SECRETS.cookie}`,

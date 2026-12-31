@@ -1,11 +1,47 @@
 import { render } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
+import { vi } from 'vitest';
 import { App } from '../App.tsx';
 import type { Listing, ListingPage } from '../api/listings.ts';
 import { createQueryClient } from '../api/queryClient.ts';
 import { routes } from '../routes.tsx';
 
 export const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+
+type Answer = ListingPage | Response | Promise<ListingPage>;
+
+/** Una API de mentira para las búsquedas. Lo que no espera, falla. */
+export function fakeApi() {
+  const api = {
+    answer: (_params: URLSearchParams, _signal: AbortSignal): Answer => listingPage([listing()]),
+    brands: (): unknown => ({ items: [] }),
+    /** Los parámetros de cada búsqueda, en orden. */
+    asked: [] as string[],
+    brandRequests: 0,
+  };
+  vi.stubGlobal('fetch', async (path: string, { signal }: { signal: AbortSignal }) => {
+    const { pathname, search, searchParams } = new URL(path, 'http://a.test');
+    let body: unknown;
+    if (pathname === '/api/listings') {
+      api.asked.push(decodeURIComponent(search));
+      body = await api.answer(searchParams, signal);
+    } else if (pathname === '/api/brands') {
+      api.brandRequests++;
+      body = api.brands();
+    } else throw new Error(`Pedido inesperado: ${path}`);
+    return body instanceof Response ? body : json(body);
+  });
+  return api;
+}
+export type FakeApi = ReturnType<typeof fakeApi>;
+
+/** Una pantalla en la que entra todo. Se deshace con `vi.unstubAllGlobals`. */
+export const onDesktop = () =>
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
 
 /** La app entera, parada en una dirección. */
 export function openApp(path: string) {

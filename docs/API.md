@@ -104,6 +104,8 @@ Query de búsqueda; los de varios valores se repiten (`category=bows&category=ar
 | `GET /p/:shortId/:slug?` | SPA con metadatos de la publicación. 404 si no existe |
 | `GET /p/:shortId/whatsapp` | 302 a `wa.me` con el mensaje. Si no está activa, 302 a la publicación. Pasado el límite, 429 con una página simple y el texto de DET-A7 |
 | `GET /media/:photoId/:variant` | Foto. Pública si la publicación es visible; si no, solo el dueño |
+| `GET` de otra pantalla de la [spec 000](../specs/000-fundaciones/spec.md) | La SPA. Si no está en el mapa, la SPA con estado 404 |
+| `GET /assets/*` | Archivos de la SPA, con hash en el nombre: se guardan un año. Si no existe, 404 en JSON |
 | `GET /api/health` | El proceso responde. No toca la base |
 | `GET /api/keepalive` | Lee y escribe en la base. `{ db: "ok" }`. Como máximo una vez por minuto; entre medio devuelve el último resultado |
 | `GET /robots.txt`, `GET /sitemap.xml` | Publicaciones activas. Excluye `/calificar` y `/p/*/whatsapp` |

@@ -2,9 +2,9 @@ export { APP_NAME } from './brand.ts';
 export * from './catalog.ts';
 export { argentineYear, formatRelativeDate } from './dates.ts';
 export * from './errors.ts';
-export { LIMITS } from './limits.ts';
-export { formatPrice, type Price, parsePrice } from './money.ts';
-export { listingPath } from './paths.ts';
+export { type Allowance, LIMITS, USAGE } from './limits.ts';
+export { formatNumber, formatPrice, type Price, parsePrice } from './money.ts';
+export { listingPath, PAGE_PATHS } from './paths.ts';
 export { normalizePhone } from './phone.ts';
 export { formatAverage } from './rating.ts';
 export {

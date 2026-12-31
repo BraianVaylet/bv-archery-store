@@ -102,11 +102,13 @@ Se ven todos juntos en `/gallery.html` con `pnpm dev`. Esa página no va en el b
 | `Button` | Principal (cyan), secundario (borde), texto, peligro. Con estado «en curso». Con el mouse encima se oscurece: aclararlo rompe el contraste |
 | `Form` | Si falla, lleva el foco al primer campo con error y lo anuncia |
 | `Field` | Etiqueta visible siempre, ayuda, error asociado y caracteres que quedan |
-| `Chip` | Botón con `aria-pressed`: tocar el elegido lo quita. Radio solo si siempre hay uno elegido, como la moneda. Elegido: celeste, borde de 1,5 px y tilde |
+| `Chip` | Botón con `aria-pressed`: tocar el elegido lo quita. Radio solo si siempre hay uno elegido, como la moneda al publicar. Elegido: celeste, borde de 1,5 px y tilde |
 | `Logo`, `Rating`, `ProgressDiana` | La diana en SVG de 5 anillos: logo, calificación y progreso. Se completa de afuera hacia el centro y el dato siempre va escrito al lado |
 | `RatingInput` | La diana como entrada |
 | `SearchBox` | Busca al dejar de escribir, con Enter o al salir del campo |
 | `CategoryStrip` | Atajo del filtro. En el celular entran cuatro y media: la cortada muestra que hay más |
+| `FilterFields` | Los mismos filtros en la pantalla del celular y en el panel de escritorio, desde 1024 px. Una lista de más de diez muestra ocho, las elegidas y «Ver todas (24)» |
+| `OtherCurrencyNotice` | Cuántas quedaron afuera por la moneda, y el botón para cambiarla |
 | `ListingCard` | Toda la tarjeta es un solo link, con el título como nombre accesible |
 | `PhotoGallery`, `PhotoUploader` | Reordenar con arrastre y con botones «Mover antes» y «Mover después» |
 | `SellerSummary` | Diana, promedio, cantidad, publicaciones y ventas |
@@ -122,6 +124,10 @@ Se ven todos juntos en `/gallery.html` con `pnpm dev`. Esa página no va en el b
 
 **Grilla de Explorar:** 2 columnas en celular; si el total es impar, la primera ocupa las dos con proporción 8:5. Cuenta el total y no lo que ya se cargó, para que «Ver más» no mueva lo de arriba. En escritorio, columnas de 240 px como mínimo. Las fotos reservan su espacio antes de cargar.
 
+**Filtros puestos:** en el celular, un número sobre el botón de filtros. En escritorio, un chip por filtro arriba de la lista; tocarlo lo quita. Cada valor cuenta como uno, y el precio con su moneda también.
+
+**Botón fijo abajo:** una pantalla que lo tenga lleva `handle: { hasOwnActions: true }` en su ruta. En el celular se van el encabezado y la barra de navegación.
+
 ## 6. Cambios respecto de la maqueta
 
 La maqueta es anterior a este pedido. Donde difieren, manda la spec.
@@ -131,6 +137,7 @@ La maqueta es anterior a este pedido. Donde difieren, manda la spec.
 | Explorar, Filtros, Publicar | Otra lista de categorías | Las 13 del pedido |
 | Filtros, Publicar | «Tipo de arco», uno | «Disciplina», varias |
 | Filtros | Sin provincia ni moneda | Se suman las dos |
+| Filtros | Encabezado fijo | Se va al desplazarse: con el pie fijo quedaba poco lugar para elegir |
 | Publicar | Hasta 8 fotos | Hasta 4 |
 | Publicar | Solo pesos | Selector pesos / dólares |
 | Publicar | Ubicación en el paso 2 | En el paso 1, obligatoria: provincia y localidad |

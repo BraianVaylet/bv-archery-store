@@ -56,14 +56,16 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Listo cuando:** el nombre está en la bitácora y no choca con una marca o un dominio existente.
 **No frena** el desarrollo; sí `DEC-6` y el lanzamiento.
 
-### `[ ] DEC-3` · 👤 Cuentas y proyectos · P0
+### `[~] DEC-3` · 👤 Cuentas y proyectos · P0
+*2026-12-30: región elegida y proyectos creados. Falta confirmar la verificación en dos pasos y que las contraseñas están en el gestor.*
+
 **Objetivo:** tener dónde correr.
-**Pasos:** dos proyectos en Supabase, `dev` y `prod`, región São Paulo (`sa-east-1`) · proyecto en Railway · verificación en dos pasos en Supabase, Railway y GitHub.
+**Pasos:** dos proyectos en Supabase, `dev` y `prod`, región North Virginia (`us-east-1`, [ADR-011](adr/011-base-y-api-en-virginia.md)) · proyecto en Railway · verificación en dos pasos en Supabase, Railway y GitHub.
 **Listo cuando:** los proyectos existen y las contraseñas están en tu gestor, no en un archivo.
 
 ### `[ ] DEC-4` · 👤 Textos legales y datos personales · P1
 **Objetivo:** términos y política de privacidad reales.
-**Pasos:** partir del borrador que se arma en `FE-11` · revisar qué exige la ley 25.326 · definir un correo de contacto. Conviene que lo mire un profesional: esto no es asesoramiento legal.
+**Pasos:** partir del borrador que se arma en `FE-11` · revisar qué exige la ley 25.326, también por tener los datos en Estados Unidos · definir un correo de contacto. Conviene que lo mire un profesional: esto no es asesoramiento legal.
 **Listo cuando:** los dos textos están aprobados por vos.
 
 ### `[ ] DEC-5` · 👤 Moderación mínima · P1
@@ -76,13 +78,16 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Recomendación:** dominio propio y Resend.
 **Listo cuando:** el dominio está comprado y verificado en el proveedor, con SPF, DKIM y DMARC.
 
-### `[ ] SPK-1` · Conexión, permisos e IP real · P0
-**Objetivo:** comprobar tres supuestos antes de construir encima. Código descartable.
+### `[x] SPK-1` · Conexión, permisos e IP real · P0
+*Cerrada el 2026-12-30. Respuestas en [ADR-003](adr/003-rol-propio-y-rls.md) y [ADR-011](adr/011-base-y-api-en-virginia.md). La transacción desde Railway se estima; se midió el viaje.*
+
+**Objetivo:** comprobar cuatro supuestos antes de construir encima. Código descartable.
 **Depende de:** `DEC-3`. **Referencia:** [ADR-003](adr/003-rol-propio-y-rls.md), [`SEGURIDAD.md`](SEGURIDAD.md) §8.
 **Preguntas**
 1. ¿Un rol propio entra por el pooler en modo transacción, con verificación de certificado?
 2. ¿`set_config` local queda aislado entre dos clientes que comparten conexión? ¿Las funciones `security definer` ven las filas con RLS forzada?
 3. ¿Qué cabecera de Railway trae la IP real y no se puede falsear? ¿Supabase Auth respeta `Sb-Forwarded-For`?
+4. ¿Cuánto tarda una transacción desde Railway US East contra la base en `us-east-1`?
 
 **Listo cuando:** cada pregunta tiene respuesta con la salida pegada en el ADR, y `CLIENT_IP_HEADER` está definida. Si algo falla, el ADR cambia antes de seguir.
 
@@ -119,7 +124,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Pasos:** migraciones por tema, sin `reports` ni `moderation_log`, que van en `BE-13` · `createTestDb()` que las aplica como en producción · `withUser` · fábricas de datos.
 **Listo cuando:** hay un test permitido y uno denegado por tabla y rol · `anon` y `authenticated` no leen nada · un test compara cada `check` con su lista en `@bas/shared` · todos los triggers de §4 probados.
 
-### `[ ] INF-4` · 👤 Configurar Supabase · P0
+### `[x] INF-4` · 👤 Configurar Supabase · P0
+*Cerrada el 2026-12-31. Se sumó exigir conexión cifrada. Falta deshabilitar las claves antiguas en `dev`.*
+
 **Depende de:** `INF-3`, `SPK-1`.
 **Pasos:** apagar la Data API · migrar `dev` y `prod` · poner contraseña a `app_api` · crear el bucket privado · confirmar correo obligatorio, códigos de 6 dígitos y 15 minutos de validez · activar el reenvío de IP · deshabilitar las claves `anon` y `service_role` antiguas.
 **Listo cuando:** la lista está repetida en los dos proyectos y `pnpm test:supabase` pasa contra `dev`.
@@ -131,9 +138,10 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Pasos:** configuración validada al arrancar · cabeceras · control de `Origin` · errores con código y `requestId` · logs que tachan datos sensibles · `/api/health` · apagado ordenado.
 **Listo cuando:** falta una variable y no arranca · un `POST` de otro origen da 403 · un error inesperado no filtra detalles · un test busca correo, celular, cookie y token en los logs y no los encuentra.
 
-### `[ ] INF-6` · Contenedor y primer despliegue · P0
+### `[~] INF-6` · Contenedor y primer despliegue · P0
+*2026-12-31: el contenedor está listo y se prueba en CI. Falta cargar las variables y desplegar.*
 **Depende de:** `INF-2`, `INF-4`, `INF-5`, `UI-1`. 👤 carga las variables en Railway.
-**Pasos:** imagen en etapas, sin root y con base fijada por digest · la API sirve la SPA · control de salud.
+**Pasos:** imagen en etapas, sin root y con base fijada por digest · la API sirve la SPA · control de salud · región US East fijada a mano, junto a la base: sola, Railway elige San Francisco ([ADR-011](adr/011-base-y-api-en-virginia.md)) · `CLIENT_IP_HEADER=x-real-ip`.
 **Cuidado:** Node ejecuta el TypeScript de la API sin compilar, pero no el que está dentro de `node_modules`. La imagen copia `packages/` con sus enlaces; `pnpm deploy` no sirve acá.
 **Listo cuando:** la dirección pública responde, con las cabeceras de §7 verificadas desde afuera.
 
@@ -204,7 +212,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ## Fase 2 — Cuenta
 
-### `[ ] BE-1` · Límites de uso · P0
+### `[x] BE-1` · Límites de uso · P0
+*Cerrada el 2026-12-30. Hoy solo la búsqueda tiene endpoint. Los demás límites los aplica cada tarea: `BE-3`, `BE-5`, `BE-9` y `BE-13`.*
+
 **Depende de:** `INF-5`, `SPK-1`. **Referencia:** [`SEGURIDAD.md`](SEGURIDAD.md) §8.
 **Pasos:** además de los límites, sumar al log la IP con hash: hace falta para el incidente «juntan celulares» de [`OPERACIONES.md`](OPERACIONES.md) §8.
 **Listo cuando:** los límites salen de `limits.ts` · una cabecera de IP inventada no los esquiva · la memoria que usan tiene un tope.
@@ -281,7 +291,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Depende de:** `BE-7`, `UI-4`. **Cubre:** EXP-A1, A3, A6, A12, A14 a A17.
 **Listo cuando:** «Atrás» vuelve al mismo punto con los mismos filtros · una respuesta vieja no pisa a una nueva · las fotos no mueven la página al cargar.
 
-### `[ ] FE-6` · Filtros · P0
+### `[x] FE-6` · Filtros · P0
+*Cerrada el 2026-12-29.*
+
 **Depende de:** `FE-5`. **Cubre:** EXP-A8 a A11, A13.
 **Listo cuando:** la cantidad del botón se actualiza al tocar · el aviso de la otra moneda cambia con un toque · se puede compartir la dirección filtrada.
 
@@ -299,6 +311,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Listo cuando:** todas las combinaciones están probadas · marcar vendida dos veces crea una venta · todos los endpoints tienen su `describeOwnership`.
 
 ### `[ ] BE-11` · Links y calificaciones · P0
+**Por decidir antes:** Railway anota la dirección completa de cada visita, y ahí va el link sin usar. O se acepta y se suma a los riesgos ([`SEGURIDAD.md`](SEGURIDAD.md) §9 y §11), o el token pasa a la parte de la dirección que el navegador no manda (`/calificar#…`), que cambia la spec 000.
 **Depende de:** `BE-10`. **Referencia:** [ADR-005](adr/005-link-de-calificacion-firmado.md), [`SEGURIDAD.md`](SEGURIDAD.md) §5. **Cubre:** CAL-A1 a A3, A8, A11 a A15, MIS-A12.
 **Listo cuando:** pasan todos los casos del link de [`TESTING.md`](TESTING.md) §4 · dos envíos simultáneos guardan una, contra Supabase real · reabrir y calificar a la vez no deja un estado inconsistente · el token no aparece en los logs.
 **Revisión:** `security-reviewer`.
@@ -376,7 +389,6 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 | Riesgo | Señal | Respuesta |
 |---|---|---|
-| El rol propio no entra por el pooler | `SPK-1` | Conexión de sesión en el puerto 5432 |
 | Los correos caen en spam | `SPK-2` | Otro proveedor, antes de la fase 2 |
 | Supabase se pausa igual | Workflow en rojo | Restaurar y evaluar el plan Pro |
 | Se llena el espacio de fotos | 700 MB | `BL-3`, o bajar el tamaño de `full` |

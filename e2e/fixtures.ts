@@ -36,16 +36,28 @@ const LISTINGS = Array.from({ length: TOTAL }, (_, index) => ({
 const PHOTO =
   '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200"><rect width="1600" height="1200" fill="#7fd9ee"/><circle cx="800" cy="600" r="400" fill="#0f1d24"/></svg>';
 
-/** «zapatos» no encuentra nada. */
+const BRANDS = ['Avalon', 'Easton', 'Hoyt', 'Shibuya', 'Win&Win'].map((name, index) => ({
+  name,
+  count: index + 1,
+}));
+
+/** «zapatos» no encuentra nada. De los filtros, solo entiende el estado y la moneda. */
 function listingPage(params: URLSearchParams) {
-  const found = params.get('q') === 'zapatos' ? [] : LISTINGS;
+  const conditions = params.getAll('condition');
+  const currency = params.get('currency');
+  const matching = LISTINGS.filter(
+    ({ condition }) =>
+      params.get('q') !== 'zapatos' &&
+      (conditions.length === 0 || (condition !== null && conditions.includes(condition))),
+  );
+  const found = matching.filter(({ price }) => !currency || price?.currency === currency);
   const from = Number(params.get('cursor') ?? 0);
   const next = from + PAGE_SIZE;
   return {
     items: found.slice(from, next),
     nextCursor: next < found.length ? String(next) : null,
     total: found.length,
-    otherCurrencyTotal: 0,
+    otherCurrencyTotal: matching.length - found.length,
   };
 }
 
@@ -69,6 +81,10 @@ export const test = base.extend<Fixtures>({
     await page.route(
       ({ pathname }) => pathname === '/api/listings',
       (route) => route.fulfill({ json: listingPage(new URL(route.request().url()).searchParams) }),
+    );
+    await page.route(
+      ({ pathname }) => pathname === '/api/brands',
+      (route) => route.fulfill({ json: { items: BRANDS } }),
     );
     await page.route('**/media/**', (route) =>
       route.fulfill({ contentType: 'image/svg+xml', body: PHOTO }),

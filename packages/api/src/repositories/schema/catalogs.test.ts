@@ -75,6 +75,21 @@ describe('la base acepta los mismos valores que @bas/shared', () => {
   });
 });
 
+describe('el bucket de las fotos', () => {
+  it('INF-4: es privado, y solo admite lo que genera la API', async () => {
+    const { rows } = await db.admin.query('select * from storage.buckets');
+    expect(rows).toEqual([
+      {
+        id: 'photos',
+        name: 'photos',
+        public: false,
+        file_size_limit: LIMITS.photos.maxBytes,
+        allowed_mime_types: ['image/webp', 'image/jpeg'],
+      },
+    ]);
+  });
+});
+
 describe('fold: comparar sin mayúsculas ni acentos', () => {
   it.each([
     ['Última', 'ultima'],

@@ -17,6 +17,170 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-31 · `INF-6` — El contenedor
+
+**Autor:** Claude Code · **Estado:** parcial. Falta cargar las variables en Railway y desplegar
+
+**Decisiones**
+
+- La API lee la web construida al arrancar y la guarda en memoria; cada archivo y cada pantalla es una ruta. El `serveStatic` de Hono busca en el disco lo que pide cada visita; acá lo que no estaba al arrancar no existe. De paso, los logs anotan `/calificar/:token` y no el link.
+- El mapa de pantallas pasa a `@bas/shared`: el servidor lo necesita para responder 404 en una dirección inventada (FUN-A4). Dos tests lo comparan con la spec y con las rutas de la web.
+- `Cache-Control: no-store` pasa a ser lo normal en toda respuesta, no solo en `/api`. Lo que se puede guardar lo dice.
+- La imagen parte de Node 24.24.0, fijado por digest. La versión tiene 24 días y trae arreglos de seguridad; la reconstrucción de la imagen, 12. La alternativa con más de 14 en las dos cosas era 24.23.0, sin esos arreglos.
+- `.dockerignore` es una lista de lo que entra, no de lo que queda afuera.
+- `/calificar/*` lleva `no-referrer` y `noindex` desde ahora. Se ponen por fuera de `etag()`: en la segunda visita, el 304 pierde las cabeceras propias de la ruta y el navegador se queda con las generales. Lo encontró `security-reviewer`, y vale también para las fotos (`BE-5`).
+- Si dos rutas coinciden, el log anota la primera, que es la que responde. Antes, una redirección a WhatsApp habría quedado como visita a la publicación.
+- Los ajustes de Railway quedan en una tabla (OPERACIONES §3). `railway.json` deja de leerse el 1 de enero de 2027, y su reemplazo pide un paquete y una herramienta más.
+
+**Desvíos**
+
+- En la máquina del autor no hay Docker. La imagen se construye y se prueba en CI, en un trabajo nuevo. Acá se repitieron sus pasos en una carpeta temporal.
+- Se sumó `pnpm sitio <dirección>`, que mira la app desde afuera. Lo usa CI contra el contenedor y sirve después contra la dirección pública.
+
+**Tests:** 57 nuevos, de API, documentos y del verificador. Se rompió el código de 15 formas y los tests lo notaron en 14; la otra mostró que calcular la etiqueta de cada archivo sobraba, y se quitó. Con la misma estructura de la imagen y variables de producción inventadas, la web abrió en un Chromium de celular sin bloqueos de la política de contenido. **Sin probar acá:** la imagen en sí, arrancar sin root y la señal de apagado. Lo hace el trabajo «Contenedor» de CI.
+
+**Deuda**
+
+- Railway anota por su cuenta la dirección y la IP de cada visita, incluidos los links de calificación. Se decide antes de `BE-11`.
+- Al desplegar, todavía en `INF-6`: cabeceras desde la dirección pública, si Railway comprime las respuestas de la API, límites detrás de su proxy, y mirar Safari, los íconos y la fuente de respaldo en un celular.
+
+---
+
+## 2026-12-31 · `INF-4` — Configurar Supabase
+
+**Autor:** Claude Code; el autor hizo los pasos del panel y puso las contraseñas · **Estado:** cerrada
+
+**Decisiones**
+
+- La contraseña de `app_api` se cifra antes de mandarla (`pnpm clave-base`). Supabase anota en sus logs cada `alter role` completo, y ahí quedaría en texto. Es lo que hace `\password` de psql, que no está instalado.
+- El bucket se crea con una migración y no en el panel: así los dos proyectos son iguales y sale solo al restaurar una copia. Admite WebP y JPEG, lo que genera la API, y hasta 10 MB, el tope de subida que ya existía.
+- Las funciones de la base pasan de `search_path = ''` a `pg_catalog, pg_temp`. Con la ruta vacía, quien ejecutara SQL como `app_api` podía crear un tipo `uuid` falso y correr código como el dueño de las tablas, salteando RLS. Lo encontró `security-reviewer`; el ataque quedó como test. Se corrigió en los archivos porque todavía no estaban aplicados en ningún lado.
+- `pnpm test:supabase` solo corre si la base dice que es la de desarrollo de ese proyecto. Una lista de proyectos prohibidos falla abierta el día que nadie la actualiza; una marca que falta, no.
+- Las migraciones las aplica el conector de Supabase. La alternativa, `supabase db push`, pide otra herramienta y la clave de administración de producción en esta máquina.
+
+**Desvíos**
+
+- Se sumó exigir conexión cifrada, que no estaba en los pasos. La API ya verifica el certificado; esto cubre a cualquier otro programa que use la contraseña.
+- El conector anota cada migración con la hora en que la aplica. Se le puso la versión del archivo, después de comprobar que el texto era el mismo.
+- `archery-dev` todavía acepta las claves `anon` y `service_role` antiguas. En `archery-prod` ya responden 401.
+
+**Tests:** 26 contra `archery-dev`, por el pooler y con `app_api`: permisos, 40 transacciones de dos personas mezcladas, cuatro carreras, Auth y fotos. Pasaron. Después se agregó el de conexión cifrada y se ajustó el de la Data API, que se conformaba con cualquier error: falta correrlos con las claves. Las dos bases se compararon entre sí —columnas, permisos, políticas, funciones, índices, restricciones y disparadores— y son iguales. En `prod`, el largo y el vencimiento del código y el reenvío de IP los confirmó el autor mirando el panel.
+
+**Deuda**
+
+- Un test de `pnpm test` falló una vez y no quedó anotado cuál. Después pasó en más de doce corridas, seis con la máquina cargada. Sospecha sin confirmar: `scripts/bundle.test.ts`, que borra carpetas temporales. Si vuelve, guardar la salida completa.
+- Cómo se modera en `prod` sin dejar su `DATABASE_ADMIN_URL` en `.env`: se define en `BE-13`.
+
+---
+
+## 2026-12-30 · `BE-1` — Límites de uso
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- La ventana corre con cada uso, en lugar de reiniciarse cada tanto. Con una fija, dos tandas pegadas al borde pasan las dos. Cuesta guardar la hora de cada uso: 17 MB con la búsqueda llena.
+- Lo que solo cuenta si falla se anota antes y se deshace si salió bien. Al revés, cien contraseñas probadas a la vez pasarían todas.
+- En IPv6 se cuenta la red /64, no la dirección: cada casa tiene trillones para rotar.
+- Sin una IP válida, todos comparten una cuenta. La alternativa, no limitar, premia a quien la esconde.
+- Los límites y los logs ven la red con hash, nunca la IP. El hash lleva secreto porque las IPv4 se pueden probar todas.
+- Publicada, la API no arranca sin `CLIENT_IP_HEADER` e `IP_HASH_SECRET`, y rechaza `X-Forwarded-For` y `Forwarded`: son listas, y parte la puede escribir quien pide.
+- Las marcas de los filtros comparten la cuenta de la búsqueda.
+
+**Desvíos**
+
+- Se cerró con `SPK-1` abierta. Lo que necesitaba de ahí, qué cabecera trae la IP real, ya está comprobado.
+
+**Tests:** 60 nuevos, de API y de documentos. Se rompió el código de 22 formas: los tests atraparon 20, una no cambia nada y la otra mostró que faltaba un caso, ya agregado. Con el servidor real, 130 pedidos a la vez con otra `X-Forwarded-For` cada uno: pasaron 120. Falta verlo detrás de Railway, en `INF-6`.
+
+**Deuda**
+
+- Al pasar el límite de la búsqueda se ve «Algo salió mal. Probá de nuevo.»: ninguna spec dice qué mostrar. Decide el autor.
+- Los logs guardan ahora la red con hash. Sumarlo a la política de privacidad, en `DEC-4`.
+- El test de punta a punta `EXP-A9`, de `FE-6`, falló una vez en escritorio: al pasar a dólares, el «Desde» en pesos quedó en la dirección. Después pasó 30 de 30, y no se reprodujo frenando la CPU ni bloqueando la página. Sospecha sin confirmar: el reloj de 300 ms de `useDraft`. Si es eso, también le puede pasar a una persona.
+
+---
+
+## 2026-12-30 · `SPK-1` — Conexión, permisos e IP real
+
+**Autor:** Claude Code; el autor corrió las pruebas con claves · **Estado:** cerrada
+
+**Decisiones**
+
+- La IP del usuario sale de `X-Real-IP`, y a Supabase Auth se le reenvía en `Sb-Forwarded-For`.
+- La conexión es la planeada: rol propio, pooler en modo transacción y certificado verificado. El plan B, en modo sesión, se descarta.
+- Lo que no necesita clave se probó con los conectores de Supabase y Railway. El rol y el esquema de prueba en `archery-dev` y la función en Railway se borraron al terminar.
+- La demora se midió con el pedido de cifrado de Postgres, que se contesta antes de iniciar sesión. Así no hizo falta llevar una clave a Railway.
+
+**Desvíos**
+
+- La cuarta pregunta pedía el tiempo de una transacción. Se midió el de un viaje, y la transacción se estima.
+
+**Fallas encontradas**
+
+- Un test de punta a punta de `UI-4` apretaba Tab antes de que React dibujara la página y falló en CI. Ahora espera.
+- El test del ícono de 180 px pasaba los 5 segundos con todos los archivos a la vez: convertía el color en cada una de sus dos millones de muestras. Ahora lo convierte una vez; solo, bajó de 0,7 a 0,3 s.
+- La prueba con claves se cortó la primera vez. Lanzaba 150 transacciones juntas por cliente y desde Argentina la cola superaba los 5 segundos que espera el pool. De a 20 pasan. No afecta a la API: en Virginia el viaje es 80 veces más corto.
+
+**Tests:** ninguno nuevo: era código descartable y ya se borró. Antes de correrla con claves se ensayó contra un pooler simulado con PGlite y TLS, también roto a propósito de dos formas, y las detectó.
+
+**Deuda**
+
+- `archery-dev` ya tiene activado el reenvío de IP. Falta en `archery-prod`, en `INF-4`.
+
+---
+
+## 2026-12-30 · `DEC-3` — Región de la base
+
+**Autor:** el autor decide, Claude Code documenta · **Estado:** parcial, falta confirmar la verificación en dos pasos y las contraseñas en el gestor
+
+**Decisiones**
+
+- La base va en Virginia, al lado de la API ([ADR-011](adr/011-base-y-api-en-virginia.md)).
+- Los dos proyectos de Supabase quedaron en `us-east-1`, con Postgres 17, y el de Railway está creado. Se comprobó mirándolos, sin cambiar nada.
+
+**Desvíos**
+
+- El plan decía São Paulo. Se eligió sin mirar en qué regiones corre Railway.
+
+**Deuda**
+
+- El 21 de octubre de 2026 Railway tuvo un incidente: se descifraron variables de hasta el 1,85 % de los espacios de trabajo ([informe](https://blog.railway.com/p/incident-report-october-security-incident)). Sigue en el plan. Antes de cargar las claves en `INF-6`, volver a mirar si hubo novedades.
+
+---
+
+## 2026-12-29 · `FE-6` — Filtros
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Decisiones**
+
+- En el celular lo elegido vive en la dirección de `/filtros` y pasa a la lista recién al aplicar. Cerrar no tiene nada que deshacer, y esa dirección también se puede compartir.
+- Cada toque en esa pantalla reemplaza al anterior en el historial. «Atrás» sale de los filtros; no deshace de a uno. En el panel de escritorio, donde el efecto es inmediato, sí deshace.
+- «Ver en dólares» borra el rango. La cuenta del aviso no lo mira, y con él puesto no aparecerían las que se anuncian.
+- «Limpiar» deja la búsqueda y el orden: no son filtros.
+- «Ambos» no se ofrece en «Mano»: esas publicaciones ya vienen con «Diestro» y con «Zurdo».
+- «Desde» y «Hasta» se intercambian recién al salir de los dos. Antes, cambiaría el número que se está por corregir.
+- Las marcas van últimas y ordenadas por cantidad. Es la única lista que se baja, y al llegar no mueve a las demás.
+
+**Desvíos**
+
+- El encabezado de Filtros no queda fijo, a diferencia de la maqueta.
+- El panel aparece desde 1024 px. Entre 768 y 1023 se usa la pantalla del celular: con el panel quedaría una sola columna de fotos cómoda.
+
+**Fallas encontradas**
+
+- Con el dedo, escribir un precio y tocar enseguida «Ver N publicaciones» perdía el precio. Salir del campo y tocar el botón pasan antes de que React vuelva a dibujar, así que el segundo cambio partía de una dirección vieja. Ahora `useSearch` guarda la última que escribió.
+- Un link abierto en la misma pestaña empezaba en el punto donde había quedado la página anterior. Venía de `UI-4`: el enrutador usa la misma clave para toda página recién abierta.
+
+**Tests:** 43 más, 881 en total, y 86 en el navegador. Queda sin probar con marcas y publicaciones reales.
+
+**Deuda**
+
+- El JavaScript inicial quedó en 122,7 kB de 130. `FE-7` tiene que cargarse aparte.
+
+---
+
 ## 2026-12-29 · `FE-5` — Explorar
 
 **Autor:** Claude Code · **Estado:** cerrada
@@ -48,12 +212,12 @@ Las secciones vacías se omiten.
 
 ## 2026-12-29 · `BE-7` — Búsqueda y filtros
 
-**Autor:** Claude Code · **Estado:** cerrada, con el umbral de parecido a confirmar por el autor
+**Autor:** Claude Code · **Estado:** cerrada
 
 **Decisiones**
 
 - El parecido se usa solo en las palabras que ninguna publicación a la venta tiene tal cual. Ningún umbral alcanza por sí solo: «Cartel» y «Carter» son dos marcas y se parecen 0,71; «Shibuia» y «Shibuya», 0,63.
-- El umbral quedó en 0,4: encuentra 32 de 33 palabras mal escritas. Con 0,55 no trae nada de más, pero encuentra 22. La tabla está en `repositories/typos.test.ts`.
+- El umbral es 0,4, elegido por el autor con la tabla de `repositories/typos.test.ts`: encuentra 32 de 33 palabras mal escritas y trae 5 publicaciones de más. Con 0,55 no trae ninguna de más, pero encuentra 22.
 - La búsqueda por texto va en una función con permisos elevados. Con RLS, Postgres no usa los índices de texto por más filas que haya. La función devuelve solo identificadores de publicaciones a la venta.
 - El cursor guarda la fecha en microsegundos. Con los milisegundos de JavaScript se saltearían publicaciones del mismo instante.
 - Un cursor dañado o de otro orden da 400. Ignorarlo empezaría de nuevo y repetiría lo que ya se vio.
@@ -64,7 +228,7 @@ Las secciones vacías se omiten.
 
 - Se sumaron dos casos borde a la spec 003: la palabra exacta que no trae parecidas, y la búsqueda solo con símbolos.
 - El índice de `disciplines` no se usa, por RLS. Con los volúmenes previstos no hace falta.
-- La parte marcada para el autor tiene un valor provisorio para no frenar a `FE-5`.
+- `FE-5` avanzó con un valor provisorio en la parte marcada para el autor. Quedó confirmado al cerrar `FE-6`.
 
 **Tests:** 66 más, 796 en total. Con 1.000 publicaciones se comprueba qué índices usa cada búsqueda, contados por Postgres.
 

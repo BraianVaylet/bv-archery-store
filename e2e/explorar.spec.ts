@@ -1,6 +1,8 @@
+import type { Page } from '@playwright/test';
 import { expect, TOTAL, test } from './fixtures.ts';
 
-const PATH = '/?category=bows&sort=price_asc';
+const PATH = '/?category=bows&province=B';
+const strip = (page: Page) => page.getByRole('group', { name: 'Categorías' });
 
 test('EXP-A14, FUN-A5: «Atrás» vuelve al mismo punto, con lo ya cargado y los mismos filtros', async ({
   page,
@@ -63,7 +65,8 @@ test('EXP-A1: dos columnas en el celular, con la primera destacada si son impare
     expect(first?.width).toBeGreaterThan(2 * (second?.width ?? 0));
     expect(second?.y).toBe(third?.y);
   } else {
-    expect(first?.width).toBe(second?.width);
+    // El navegador reparte los decimales de cada columna.
+    expect(first?.width).toBeCloseTo(second?.width ?? 0, 0);
     expect(first?.y).toBe(third?.y);
   }
 });
@@ -99,7 +102,7 @@ test('EXP-A3, A6, A16: buscar sin resultados y volver a ver todo', async ({
 
 test('EXP-A12: la categoría elegida se ve al entrar, sin mover la página', async ({ page }) => {
   await page.goto('/?category=other');
-  const chosen = page.getByRole('button', { name: 'Otros' });
+  const chosen = strip(page).getByRole('button', { name: 'Otros' });
   await expect(chosen).toHaveAttribute('aria-pressed', 'true');
   await expect(chosen).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
@@ -111,7 +114,7 @@ test('la tira muestra una categoría cortada, así se nota que hay más', async 
 }) => {
   test.skip(!isMobile, 'En escritorio la barra de desplazamiento está a la vista.');
   await page.goto('/');
-  const icons = page.getByRole('group', { name: 'Categorías' }).locator('svg');
+  const icons = strip(page).locator('svg');
   for (const width of [320, 360, 375, 390, 412, 430]) {
     await page.setViewportSize({ width, height: 800 });
     const cut = await icons.evaluateAll(
@@ -133,18 +136,5 @@ test('FUN-A15: la tira se recorre con teclado y el foco se ve entero', async ({ 
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toBeInViewport({ ratio: 1 });
   }
-  await expect(page.getByRole('button', { name: 'Otros' })).toBeFocused();
-});
-
-test('el botón de filtros está solo en el celular y lleva la búsqueda', async ({
-  page,
-  isMobile,
-}) => {
-  await page.goto('/?q=hoyt&category=bows');
-  const filters = page.getByRole('link', { name: 'Filtrar publicaciones' });
-  if (!isMobile) return expect(filters).toBeHidden();
-  const box = await filters.boundingBox();
-  expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
-  await filters.click();
-  await expect(page).toHaveURL('/filtros?q=hoyt&category=bows');
+  await expect(strip(page).getByRole('button', { name: 'Otros' })).toBeFocused();
 });

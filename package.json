@@ -17,10 +17,13 @@
     "colores": "node scripts/colors.ts",
     "iconos": "node scripts/icons.ts",
     "bundle": "node scripts/bundle.ts",
+    "sitio": "node scripts/site.ts",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.json && tsc -p e2e/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:supabase": "node --env-file=.env node_modules/vitest/vitest.mjs run --config vitest.supabase.config.ts",
+    "clave-base": "node scripts/db-password.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

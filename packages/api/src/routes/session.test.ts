@@ -37,7 +37,13 @@ beforeEach(async () => {
   const services = createServices(counted);
   sessions = services.sessions;
   const logger = createLogger('info', (line) => logs.push(line));
-  app = createApp({ appUrl: APP_URL, logger, services });
+  app = createApp({
+    appUrl: APP_URL,
+    logger,
+    web: null,
+    clientIp: { header: 'X-Real-IP', hashSecret: 'prueba' },
+    services,
+  });
   app.get('/api/prueba/ingresar', async (c) => {
     sessionCookie.write(c, await sessions.open(user));
     return c.body(null, 204);

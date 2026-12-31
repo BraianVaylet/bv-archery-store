@@ -1,27 +1,21 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ListingPage } from '../api/listings.ts';
-import { json, listing, listingPage, listings, openApp } from '../test/app.tsx';
+import {
+  type FakeApi,
+  fakeApi,
+  json,
+  listing,
+  listingPage,
+  listings,
+  onDesktop,
+  openApp,
+} from '../test/app.tsx';
 
-/** Lo que contesta la búsqueda en cada test, según los parámetros. */
-let answer: (
-  params: URLSearchParams,
-  signal: AbortSignal,
-) => ListingPage | Response | Promise<ListingPage>;
-/** Los parámetros de cada búsqueda, en orden. */
-let asked: string[];
+let api: FakeApi;
 
 beforeEach(() => {
-  asked = [];
-  answer = () => listingPage([listing()]);
-  vi.stubGlobal('fetch', async (path: string, { signal }: { signal: AbortSignal }) => {
-    const { pathname, search, searchParams } = new URL(path, 'http://a.test');
-    if (pathname !== '/api/listings') throw new Error(`Pedido inesperado: ${path}`);
-    asked.push(decodeURIComponent(search));
-    const body = await answer(searchParams, signal);
-    return body instanceof Response ? body : json(body);
-  });
+  api = fakeApi();
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -44,7 +38,7 @@ describe('lista', () => {
   it('EXP-A1: cada tarjeta lleva portada, precio, título, estado y localidad', async () => {
     openApp('/');
     await count('1 publicación');
-    expect(asked).toEqual(['']);
+    expect(api.asked).toEqual(['']);
     const [card] = cards();
     if (!card) throw new Error('sin tarjeta');
     within(card).getByText('$ 285.000');
@@ -57,14 +51,14 @@ describe('lista', () => {
   });
 
   it('EXP-A1: sin estado, solo la localidad', async () => {
-    answer = () => listingPage([listing({ condition: null })]);
+    api.answer = () => listingPage([listing({ condition: null })]);
     openApp('/');
     await count('1 publicación');
     expect(screen.getByText('Bahía Blanca').textContent).toBe('Bahía Blanca');
   });
 
   it('las fotos que se ven al entrar no esperan; las demás, sí', async () => {
-    answer = () => listingPage(listings(20));
+    api.answer = () => listingPage(listings(20));
     const { container } = openApp('/');
     await count('20 publicaciones');
     const images = [...container.querySelectorAll('main img')];
@@ -86,14 +80,14 @@ describe('lista', () => {
     [2, '2 publicaciones'],
     [1234, '1.234 publicaciones'],
   ])('EXP-A3: con %i dice «%s»', async (total, text) => {
-    answer = () => listingPage(listings(1), { total });
+    api.answer = () => listingPage(listings(1), { total });
     openApp('/');
     const heading = await count(text);
     expect(heading.closest('[aria-live="polite"]')).not.toBeNull();
   });
 
   it('EXP-A3: el lugar del anuncio está antes que la cuenta', () => {
-    answer = () => new Promise(() => {});
+    api.answer = () => new Promise(() => {});
     const { container } = openApp('/');
     expect(container.querySelector('main [aria-live="polite"]')).not.toBeNull();
     screen.getByText('Cargando publicaciones');
@@ -101,7 +95,7 @@ describe('lista', () => {
   });
 
   it('con una cantidad impar la primera va destacada, y no cambia al traer más', async () => {
-    answer = (params) =>
+    api.answer = (params) =>
       params.has('cursor')
         ? listingPage(listings(1, 21), { total: 21 })
         : listingPage(listings(20), { total: 21, nextCursor: 'dos' });
@@ -115,7 +109,7 @@ describe('lista', () => {
   });
 
   it.each([1, 2, 20])('con %i no hay destacada', async (total) => {
-    answer = () => listingPage(listings(total));
+    api.answer = () => listingPage(listings(total));
     openApp('/');
     await screen.findByText('Flechas 1');
     expect(cards().filter((card) => card.className.includes('col-span-2'))).toEqual([]);
@@ -129,12 +123,12 @@ describe('«Ver más»', () => {
       : listingPage(listings(20), { total: 22, nextCursor: 'dos' });
 
   it('EXP-A2: suma las siguientes, lleva el foco a la primera nueva y se va al final', async () => {
-    answer = twoPages;
+    api.answer = twoPages;
     openApp('/?category=arrows');
     await count('22 publicaciones');
     await userEvent.click(screen.getByRole('button', { name: 'Ver más' }));
     const next = await screen.findByRole('link', { name: 'Flechas 21' });
-    expect(asked).toEqual(['?category=arrows', '?category=arrows&cursor=dos']);
+    expect(api.asked).toEqual(['?category=arrows', '?category=arrows&cursor=dos']);
     expect(titles()).toHaveLength(22);
     await waitFor(() => expect(document.activeElement).toBe(next));
     expect(screen.queryByRole('button', { name: 'Ver más' })).toBeNull();
@@ -142,7 +136,7 @@ describe('«Ver más»', () => {
 
   it('no saca a nadie de donde está escribiendo', async () => {
     let release = () => {};
-    answer = (params) =>
+    api.answer = (params) =>
       params.has('cursor')
         ? new Promise((resolve) => {
             release = () => resolve(twoPages(params));
@@ -159,7 +153,7 @@ describe('«Ver más»', () => {
 
   it('FUN-A6: si falla no se pierde lo que ya estaba', async () => {
     let fails = true;
-    answer = (params) =>
+    api.answer = (params) =>
       params.has('cursor') && fails
         ? json({ error: { code: 'INTERNAL', requestId: 'k3v9q1' } }, 500)
         : twoPages(params);
@@ -184,16 +178,16 @@ describe('buscar', () => {
       fireEvent.change(searchBox(), { target: { value } });
       await act(() => vi.advanceTimersByTimeAsync(299));
     }
-    expect(asked).toEqual(['']);
+    expect(api.asked).toEqual(['']);
     await act(() => vi.advanceTimersByTimeAsync(1));
-    expect(asked).toEqual(['', '?q=hoyt']);
+    expect(api.asked).toEqual(['', '?q=hoyt']);
     expect(address()).toBe('/?q=hoyt');
   });
 
   it('EXP-A6: una respuesta vieja no pisa a una nueva', async () => {
     const pending: Record<string, () => void> = {};
     const signals: Record<string, AbortSignal> = {};
-    answer = (params, signal) => {
+    api.answer = (params, signal) => {
       const q = params.get('q') ?? '';
       signals[q] = signal;
       if (!q) return listingPage([listing()]);
@@ -261,13 +255,13 @@ describe('buscar', () => {
   it('la búsqueda que salió de acá no vuelve a pisar el campo', async () => {
     openApp('/');
     await userEvent.type(searchBox(), 'mira ');
-    await waitFor(() => expect(asked.at(-1)).toBe('?q=mira'));
+    await waitFor(() => expect(api.asked.at(-1)).toBe('?q=mira'));
     expect(searchBox().value).toBe('mira ');
   });
 
   it('mientras llega lo nuevo sigue a la vista lo anterior, marcado como viejo', async () => {
     let release = () => {};
-    answer = (params) =>
+    api.answer = (params) =>
       params.has('q')
         ? new Promise((resolve) => {
             release = () => resolve(listingPage(listings(2)));
@@ -291,7 +285,7 @@ describe('categorías', () => {
     await userEvent.click(category('Miras'));
     expect(address()).toBe('/?q=hoyt&category=sights');
     expect(pressed()).toEqual(['Miras']);
-    await waitFor(() => expect(asked.at(-1)).toBe('?q=hoyt&category=sights'));
+    await waitFor(() => expect(api.asked.at(-1)).toBe('?q=hoyt&category=sights'));
     await userEvent.click(category('Todo'));
     expect(address()).toBe('/?q=hoyt');
   });
@@ -333,14 +327,14 @@ describe('orden y dirección', () => {
     expect(order().selectedOptions[0]?.text).toBe('Más recientes');
     await userEvent.selectOptions(order(), 'Menor precio');
     expect(address()).toBe('/?sort=price_asc');
-    await waitFor(() => expect(asked.at(-1)).toBe('?currency=ARS&sort=price_asc'));
+    await waitFor(() => expect(api.asked.at(-1)).toBe('?currency=ARS&sort=price_asc'));
   });
 
   it('EXP-A15: al volver a «Más recientes» no queda ninguna moneda elegida', async () => {
     const { address } = openApp('/?sort=price_desc');
     await userEvent.selectOptions(order(), 'Más recientes');
     expect(address()).toBe('/');
-    await waitFor(() => expect(asked.at(-1)).toBe(''));
+    await waitFor(() => expect(api.asked.at(-1)).toBe(''));
   });
 
   it('EXP-A14: la dirección alcanza para ver lo mismo', async () => {
@@ -349,11 +343,11 @@ describe('orden y dirección', () => {
     expect(searchBox().value).toBe('hoyt');
     expect(pressed()).toEqual(['Arcos']);
     expect(order().value).toBe('price_desc');
-    expect(asked).toEqual(['?q=hoyt&category=bows&currency=USD&sort=price_desc']);
+    expect(api.asked).toEqual(['?q=hoyt&category=bows&currency=USD&sort=price_desc']);
   });
 
   it('EXP-A14, FUN-A5: «Atrás» vuelve a la misma lista sin pedirla de nuevo', async () => {
-    answer = (params) =>
+    api.answer = (params) =>
       params.has('cursor')
         ? listingPage(listings(20, 21), { total: 40 })
         : listingPage(listings(20), { total: 40, nextCursor: 'dos' });
@@ -365,13 +359,13 @@ describe('orden y dirección', () => {
     await act(() => router.navigate(-1));
     expect(address()).toBe('/?category=arrows&sort=price_asc');
     expect(titles()).toHaveLength(40);
-    expect(asked).toHaveLength(2);
+    expect(api.asked).toHaveLength(2);
   });
 });
 
 describe('vacío y errores', () => {
   it('EXP-A16: sin resultados ofrece ver todo, y el foco no se pierde', async () => {
-    answer = (params) => listingPage(params.has('q') ? [] : listings(2));
+    api.answer = (params) => listingPage(params.has('q') ? [] : listings(2));
     const { address } = openApp('/?q=zapatos&category=bows&sort=price_asc');
     await count('0 publicaciones');
     screen.getByRole('heading', { level: 2, name: 'No hay publicaciones con esa búsqueda.' });
@@ -385,7 +379,7 @@ describe('vacío y errores', () => {
 
   it('EXP-A17: mientras llega todo, no dice que el sitio está vacío', async () => {
     let release = () => {};
-    answer = (params) =>
+    api.answer = (params) =>
       params.has('q')
         ? listingPage([])
         : new Promise((resolve) => {
@@ -399,7 +393,7 @@ describe('vacío y errores', () => {
   });
 
   it('EXP-A17: sin ninguna publicación invita a vender', async () => {
-    answer = () => listingPage([]);
+    api.answer = () => listingPage([]);
     openApp('/');
     await screen.findByRole('heading', { level: 2, name: 'Todavía no hay publicaciones.' });
     screen.getByText('Sé el primero en vender.');
@@ -409,7 +403,7 @@ describe('vacío y errores', () => {
   });
 
   it('EXP-A17: si las hay en la otra moneda, no dice que no hay ninguna', async () => {
-    answer = () => listingPage([], { otherCurrencyTotal: 3 });
+    api.answer = () => listingPage([], { otherCurrencyTotal: 3 });
     openApp('/?sort=price_asc');
     await screen.findByRole('heading', {
       level: 2,
@@ -418,13 +412,95 @@ describe('vacío y errores', () => {
   });
 
   it('FUN-A6: si falla lo dice, con el buscador a mano, y «Reintentar» lo resuelve', async () => {
-    answer = () => json({ error: { code: 'INTERNAL', requestId: 'k3v9q1' } }, 500);
+    api.answer = () => json({ error: { code: 'INTERNAL', requestId: 'k3v9q1' } }, 500);
     openApp('/');
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe('Algo salió mal. Probá de nuevo.Código: k3v9q1');
     searchBox();
-    answer = () => listingPage([listing()]);
+    api.answer = () => listingPage([listing()]);
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     await count('1 publicación');
+  });
+});
+
+describe('filtros puestos', () => {
+  const FILTERED = '/?q=hoyt&category=bows&condition=used&min=100000&sort=price_asc';
+  const summary = () => screen.getByRole('region', { name: 'Publicaciones' });
+
+  it('EXP-A13: el botón dice cuántos hay', async () => {
+    openApp(FILTERED);
+    await count('1 publicación');
+    const link = screen.getByRole('link', { name: 'Filtrar publicaciones, 3 filtros puestos' });
+    expect(link.textContent).toBe('3');
+  });
+
+  it('EXP-A13: con uno, en singular', async () => {
+    openApp('/?hand=left');
+    screen.getByRole('link', { name: 'Filtrar publicaciones, 1 filtro puesto' });
+  });
+
+  it('EXP-A9: avisa cuántas quedaron en la otra moneda, y un toque cambia', async () => {
+    api.answer = (params) =>
+      params.get('currency') === 'USD'
+        ? listingPage(listings(3), { otherCurrencyTotal: 1 })
+        : listingPage(listings(2), { otherCurrencyTotal: 3 });
+    const { address } = openApp('/?min=100000&sort=price_asc');
+    await screen.findByText('3 publicaciones en dólares quedaron afuera');
+    await userEvent.click(screen.getByRole('button', { name: 'Ver en dólares' }));
+    // El rango estaba en pesos: en dólares no querría decir lo mismo.
+    expect(address()).toBe('/?sort=price_asc&currency=USD');
+    await count('3 publicaciones');
+    screen.getByText('1 publicación en pesos quedó afuera');
+  });
+
+  it('EXP-A9: sin moneda fijada no avisa', async () => {
+    openApp('/');
+    await count('1 publicación');
+    expect(screen.queryByText(/afuera/)).toBeNull();
+  });
+
+  it('en el celular no hay panel ni se piden las marcas', async () => {
+    openApp('/');
+    await count('1 publicación');
+    expect(screen.queryByRole('region', { name: 'Filtros' })).toBeNull();
+    expect(api.brandRequests).toBe(0);
+  });
+
+  it('EXP-A11: en escritorio hay un panel con efecto inmediato, que «Atrás» deshace', async () => {
+    onDesktop();
+    const { router, address } = openApp('/');
+    const panel = within(screen.getByRole('region', { name: 'Filtros' }));
+    await userEvent.click(panel.getByRole('button', { name: 'Usado' }));
+    expect(address()).toBe('/?condition=used');
+    await waitFor(() => expect(api.asked.at(-1)).toBe('?condition=used'));
+    await act(() => router.navigate(-1));
+    expect(address()).toBe('/');
+  });
+
+  it('un toque que no cambia la dirección no suma un paso a «Atrás»', async () => {
+    onDesktop();
+    const { router } = openApp('/?min=100000');
+    const { key } = router.state.location;
+    // Con un rango la moneda no puede faltar: quitar «Pesos» lo deja donde estaba.
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Moneda' })).getByRole('button', { name: 'Pesos' }),
+    );
+    expect(router.state.location.key).toBe(key);
+  });
+
+  it('EXP-A13: en escritorio cada filtro se quita con un toque, y «Limpiar» los quita todos', async () => {
+    onDesktop();
+    const { address } = openApp(FILTERED);
+    await count('1 publicación');
+    const placed = within(summary());
+    expect(
+      placed.getAllByRole('button', { name: /^Quitar/ }).map((chip) => chip.textContent),
+    ).toEqual(['Arcos', 'Usado', 'Desde $ 100.000']);
+    await userEvent.click(placed.getByRole('button', { name: 'Quitar Usado' }));
+    expect(address()).toBe('/?q=hoyt&category=bows&min=100000&sort=price_asc');
+    expect(document.activeElement?.textContent).toBe('1 publicación');
+    await userEvent.click(placed.getByRole('button', { name: 'Limpiar' }));
+    expect(address()).toBe('/?q=hoyt&sort=price_asc');
+    expect(placed.queryByRole('button', { name: 'Limpiar' })).toBeNull();
   });
 });

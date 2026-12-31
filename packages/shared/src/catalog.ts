@@ -85,6 +85,10 @@ export type Score = keyof typeof SCORES;
 
 export const CURRENCIES = ['ARS', 'USD'] as const;
 export type Currency = (typeof CURRENCIES)[number];
+export const CURRENCY_NAMES = { ARS: 'pesos', USD: 'dólares' } as const satisfies Record<
+  Currency,
+  string
+>;
 
 export const LISTING_STATUSES = ['active', 'sold', 'deleted'] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];

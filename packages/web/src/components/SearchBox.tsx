@@ -1,9 +1,7 @@
 import { LIMITS, searchText } from '@bas/shared';
-import { type SubmitEvent, useEffect, useEffectEvent, useRef, useState } from 'react';
+import type { SubmitEvent } from 'react';
+import { useDraft } from '../hooks/useDraft.ts';
 import { SearchIcon } from './icons.tsx';
-
-/** EXP-A6 */
-const IDLE_MS = 300;
 
 interface SearchBoxProps {
   /** Lo que se está buscando. */
@@ -13,33 +11,16 @@ interface SearchBoxProps {
 
 /** Busca solo al dejar de escribir, con Enter o al salir del campo. */
 export function SearchBox({ value, onSearch }: SearchBoxProps) {
-  const [text, setText] = useState(value ?? '');
-  const sent = useRef(value);
-
-  const send = (written: string) => {
-    const typed = searchText(written);
-    if (typed === value) return;
-    sent.current = typed;
-    onSearch(typed);
-  };
-  const onIdle = useEffectEvent(send);
-
-  useEffect(() => {
-    const timer = setTimeout(() => onIdle(text), IDLE_MS);
-    return () => clearTimeout(timer);
-  }, [text]);
-
-  // La búsqueda cambió desde afuera, como con «Atrás». Lo que se mandó desde acá no vuelve al
-  // campo: pisaría lo que se siguió escribiendo.
-  useEffect(() => {
-    if (value === sent.current) return;
-    sent.current = value;
-    setText(value ?? '');
-  }, [value]);
+  const { draft, setDraft, send } = useDraft({
+    value,
+    toDraft: (text) => text ?? '',
+    toValue: searchText,
+    onSend: onSearch,
+  });
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
-    send(text);
+    send();
   };
 
   return (
@@ -54,9 +35,9 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
           placeholder="Mira, flechas, Hoyt…"
           enterKeyHint="search"
           maxLength={LIMITS.search.queryMax}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onBlur={() => send(text)}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={send}
           className="min-h-button w-full rounded-pill border border-border-control bg-surface pr-4 pl-12"
         />
       </form>

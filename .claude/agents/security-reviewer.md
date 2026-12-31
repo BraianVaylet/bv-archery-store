@@ -13,7 +13,7 @@ Leé `docs/SEGURIDAD.md`, `docs/MODELO_DE_DATOS.md` §3 y §4, y `specs/constitu
 ## Qué buscar
 
 1. **Autorización.** ¿El usuario sale de la sesión? ¿Hay algún `id` del pedido usado como dueño? ¿Recurso ajeno da 404? ¿Existe su `describeOwnership`?
-2. **Base.** ¿Tabla nueva con RLS habilitada y forzada, y permisos mínimos? ¿Función `security definer` con `search_path = ''`, nombres calificados y ejecución revocada a `public`? ¿`set_config` local a la transacción? ¿SQL armado con texto?
+2. **Base.** ¿Tabla nueva con RLS habilitada y forzada, y permisos mínimos? ¿Función `security definer` con `search_path = pg_catalog, pg_temp`, nombres calificados y ejecución revocada a `public`? ¿`set_config` local a la transacción? ¿SQL armado con texto?
 3. **Celular.** ¿Puede aparecer en una respuesta, HTML, log o mensaje de error?
 4. **Clave secreta de Supabase.** ¿Se usa fuera de `infra/`? ¿Llega algo de Supabase al bundle?
 5. **Entrada.** ¿Todo pasa por Zod `.strict()`? ¿Destino de vuelta validado? ¿Cursor validado?

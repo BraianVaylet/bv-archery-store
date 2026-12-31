@@ -35,30 +35,32 @@ const SAMPLES = 8;
 export function iconPixels({ size, opaque }: IconSize): Buffer {
   const background = opaque ? [...rgb(token('--color-surface')), 255] : [0, 0, 0, 0];
   const scale = 48 / (size * (opaque ? 0.8 : 1));
+  // Una vez por círculo: el ícono grande toma dos millones de muestras.
+  const colors = circles.map(({ radius, color }) => ({ radius, rgba: [...rgb(color), 255] }));
   const colorAt = (x: number, y: number) => {
     const distance = Math.hypot(x - size / 2, y - size / 2) * scale;
-    const circle = circles.findLast(({ radius }) => distance <= radius);
-    return circle ? [...rgb(circle.color), 255] : background;
+    return colors.findLast(({ radius }) => distance <= radius)?.rgba ?? background;
   };
 
   const rowLength = size * 4 + 1;
   const pixels = Buffer.alloc(size * rowLength);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const sum = [0, 0, 0, 0];
+      let [red, green, blue, opacity] = [0, 0, 0, 0];
       for (let sample = 0; sample < SAMPLES ** 2; sample++) {
         const [r = 0, g = 0, b = 0, alpha = 0] = colorAt(
           x + ((sample % SAMPLES) + 0.5) / SAMPLES,
           y + (Math.floor(sample / SAMPLES) + 0.5) / SAMPLES,
         );
         // Una muestra transparente no aporta color: si no, el borde se oscurece.
-        [r, g, b, 255].forEach((value, channel) => {
-          sum[channel] = (sum[channel] ?? 0) + (value * alpha) / 255;
-        });
+        const cover = alpha / 255;
+        red += r * cover;
+        green += g * cover;
+        blue += b * cover;
+        opacity += alpha;
       }
-      const [r = 0, g = 0, b = 0, alpha = 0] = sum;
-      const weight = alpha / 255 || 1;
-      const pixel = [r / weight, g / weight, b / weight, alpha / SAMPLES ** 2];
+      const weight = opacity / 255 || 1;
+      const pixel = [red / weight, green / weight, blue / weight, opacity / SAMPLES ** 2];
       pixels.set(pixel.map(Math.round), y * rowLength + 1 + x * 4);
     }
   }

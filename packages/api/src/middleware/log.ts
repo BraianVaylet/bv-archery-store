@@ -14,7 +14,9 @@ export const logRequests = (logger: Logger) =>
     const requestId = randomUUID().slice(0, 8);
     c.set('requestId', requestId);
     await next();
-    const route = matchedRoutes(c).findLast(({ method }) => method !== 'ALL')?.path ?? null;
+    const route = matchedRoutes(c).find(({ method }) => method !== 'ALL')?.path ?? null;
     const ms = Math.round(performance.now() - start);
-    logger.info({ requestId, method: c.req.method, route, status: c.res.status, ms }, 'pedido');
+    const { method } = c.req;
+    const ipHash = c.get('ipHash');
+    logger.info({ requestId, method, route, status: c.res.status, ms, ipHash }, 'pedido');
   });

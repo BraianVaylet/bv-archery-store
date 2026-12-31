@@ -8,7 +8,9 @@ import {
   ERRORS,
   FIELD_CODES,
   HANDS,
+  PAGE_PATHS,
   SCORES,
+  USAGE,
 } from '../packages/shared/src/index.ts';
 import { rows, section } from './docs.ts';
 
@@ -54,6 +56,16 @@ describe('docs/API.md §6', () => {
   });
 });
 
+describe('specs/000-fundaciones', () => {
+  it('FUN-A4: las pantallas son las del mapa', () => {
+    const documented = rows(section('specs/000-fundaciones/spec.md', 'Mapa de pantallas'))
+      .flatMap(([path = '']) => [...path.matchAll(/`([^`]+)`/g)].map(([, name]) => name))
+      // La resuelve el servidor: no es una pantalla.
+      .filter((path) => path !== '/p/:shortId/whatsapp');
+    expect([...PAGE_PATHS].sort()).toEqual(documented.sort());
+  });
+});
+
 describe('specs/006-calificaciones', () => {
   it('CAL-A6: los puntajes tienen los nombres de la spec', () => {
     const spec = readFileSync('specs/006-calificaciones/spec.md', 'utf8');
@@ -73,5 +85,25 @@ describe('docs/SEGURIDAD.md §7', () => {
         return [name, value.join(': ')];
       });
     expect(SECURITY_HEADERS).toEqual(Object.fromEntries(documented));
+  });
+});
+
+describe('docs/SEGURIDAD.md §8', () => {
+  const SECONDS = { min: 60, minuto: 60, hora: 60 * 60, día: 24 * 60 * 60 };
+
+  it('los límites de uso son los documentados', () => {
+    const documented = rows(section('docs/SEGURIDAD.md', '8.'))
+      // El de publicar lo cuenta la base (PUB-A21).
+      .filter(([action = '']) => !['Acción', 'Publicar'].includes(action))
+      .map(([, limit = '']) =>
+        [...limit.matchAll(/(\d+) (?:por|cada (\d+)) (min|minuto|hora|día)\b/g)].map(
+          ([, max, times = 1, unit]) => ({
+            max: Number(max),
+            seconds: Number(times) * SECONDS[unit as keyof typeof SECONDS],
+          }),
+        ),
+      );
+    expect(documented).toHaveLength(9);
+    expect(Object.values(USAGE)).toEqual(documented);
   });
 });

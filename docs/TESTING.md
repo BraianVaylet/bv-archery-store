@@ -9,6 +9,7 @@
 | API | Vitest + `app.request()` de Hono + PGlite | Contrato, autorización, límites, errores | Siempre |
 | Interfaz | Vitest + Testing Library | Formularios, estados, accesibilidad por rol | Siempre |
 | Punta a punta | Playwright, celular y escritorio, con axe | Recorridos de [`FUNCIONAL.md`](FUNCIONAL.md) §4 | CI |
+| Contenedor | Docker y `pnpm sitio` | Que la imagen arranque sin root, sirva la web, tenga las cabeceras y se apague bien | CI |
 | Contra Supabase real | Vitest, proyecto de desarrollo | Auth, Storage, pooler y carreras entre dos conexiones | A mano, antes de cada versión |
 
 **PGlite** es Postgres compilado para correr dentro de Node. Permite probar RLS de verdad sin Docker, que no está instalado en tu máquina ([ADR-009](adr/009-tests-con-pglite.md)).
@@ -16,6 +17,8 @@
 **Lo que PGlite no prueba:** el pooler, los roles propios de Supabase, Auth, Storage y dos transacciones a la vez, porque usa una sola conexión. Por eso existe el último nivel.
 
 **El cliente `pg`** se prueba aparte, contra PGlite detrás de un socket (`test/wire.ts`): confirmar, deshacer, cortes de conexión y cifrado. No devuelven todo igual: un `count(*)` es texto en `pg` y número en PGlite. En las consultas, convertirlo con `::int`.
+
+**Nunca corre contra producción.** Las tres direcciones de `.env` tienen que ser del mismo proyecto, y su base tiene que decir que es la de desarrollo de ese proyecto ([`OPERACIONES.md`](OPERACIONES.md) §9). Es al revés de una lista de proyectos prohibidos: si alguien se olvida de marcar, no corre.
 
 ## 2. Reglas
 
@@ -73,4 +76,4 @@ Del lado de la base, con el rol `app_api`:
 | `pnpm test` | Dominio, base, API e interfaz | `INF-1` |
 | `pnpm bundle` | Después de `pnpm build`: tamaño del JavaScript inicial, rastros de Supabase, `data:` en los estilos y fuentes precargadas de más | `INF-2` |
 | `pnpm test:e2e` | Playwright contra `pnpm dev`, en celular y escritorio, con axe. La primera vez: `pnpm exec playwright install --only-shell chromium` | `UI-4` |
-| `pnpm test:supabase` | Contra el proyecto de desarrollo. Se niega a correr si la dirección es la de producción | `INF-4` |
+| `pnpm test:supabase` | Contra el proyecto de desarrollo, con las claves de `.env`. Crea cuentas `@suite.ejemplo.test` y las borra; no manda correos | `INF-4` |
