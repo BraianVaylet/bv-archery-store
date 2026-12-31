@@ -138,7 +138,8 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Pasos:** configuración validada al arrancar · cabeceras · control de `Origin` · errores con código y `requestId` · logs que tachan datos sensibles · `/api/health` · apagado ordenado.
 **Listo cuando:** falta una variable y no arranca · un `POST` de otro origen da 403 · un error inesperado no filtra detalles · un test busca correo, celular, cookie y token en los logs y no los encuentra.
 
-### `[ ] INF-6` · Contenedor y primer despliegue · P0
+### `[~] INF-6` · Contenedor y primer despliegue · P0
+*2026-12-31: el contenedor está listo y se prueba en CI. Falta cargar las variables y desplegar.*
 **Depende de:** `INF-2`, `INF-4`, `INF-5`, `UI-1`. 👤 carga las variables en Railway.
 **Pasos:** imagen en etapas, sin root y con base fijada por digest · la API sirve la SPA · control de salud · región US East fijada a mano, junto a la base: sola, Railway elige San Francisco ([ADR-011](adr/011-base-y-api-en-virginia.md)) · `CLIENT_IP_HEADER=x-real-ip`.
 **Cuidado:** Node ejecuta el TypeScript de la API sin compilar, pero no el que está dentro de `node_modules`. La imagen copia `packages/` con sus enlaces; `pnpm deploy` no sirve acá.
@@ -310,6 +311,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Listo cuando:** todas las combinaciones están probadas · marcar vendida dos veces crea una venta · todos los endpoints tienen su `describeOwnership`.
 
 ### `[ ] BE-11` · Links y calificaciones · P0
+**Por decidir antes:** Railway anota la dirección completa de cada visita, y ahí va el link sin usar. O se acepta y se suma a los riesgos ([`SEGURIDAD.md`](SEGURIDAD.md) §9 y §11), o el token pasa a la parte de la dirección que el navegador no manda (`/calificar#…`), que cambia la spec 000.
 **Depende de:** `BE-10`. **Referencia:** [ADR-005](adr/005-link-de-calificacion-firmado.md), [`SEGURIDAD.md`](SEGURIDAD.md) §5. **Cubre:** CAL-A1 a A3, A8, A11 a A15, MIS-A12.
 **Listo cuando:** pasan todos los casos del link de [`TESTING.md`](TESTING.md) §4 · dos envíos simultáneos guardan una, contra Supabase real · reabrir y calificar a la vez no deja un estado inconsistente · el token no aparece en los logs.
 **Revisión:** `security-reviewer`.

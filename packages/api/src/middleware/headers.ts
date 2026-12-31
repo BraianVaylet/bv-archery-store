@@ -29,7 +29,7 @@ export const securityHeaders = createMiddleware(async (c, next) => {
   }
 });
 
-/** Lo que responde la API no se guarda, salvo que la ruta diga otra cosa. */
+/** Ninguna respuesta se guarda, salvo que la ruta diga otra cosa. */
 export const noStore = createMiddleware(async (c, next) => {
   await next();
   if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');

@@ -67,7 +67,7 @@ packages/
     src/phone.ts          normalización de celulares argentinos
     src/money.ts          formato y lectura de precios
     src/dates.ts          fechas relativas, en hora de Argentina
-    src/paths.ts          dirección de una publicación
+    src/paths.ts          mapa de pantallas y dirección de una publicación
     src/whatsapp.ts       armado de links y mensajes
     src/errors.ts         códigos de error
     src/brand.ts          nombre de la app, un solo lugar
@@ -78,7 +78,7 @@ packages/
     src/infra/            supabaseAuth, storage, images, clock, random
     src/middleware/       sesión, origen, límites, cabeceras, errores, logs
     src/jobs/             heartbeat y limpieza
-    src/pages/            HTML con metadatos OG, robots, sitemap
+    src/pages/            la web construida, HTML con metadatos OG, robots, sitemap
   web/      @bas/web      React
     src/routes.tsx        el mapa de pantallas de la spec 000
     src/api/              único lugar que llama a la API

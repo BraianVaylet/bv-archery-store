@@ -17,6 +17,35 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-31 · `INF-6` — El contenedor
+
+**Autor:** Claude Code · **Estado:** parcial. Falta cargar las variables en Railway y desplegar
+
+**Decisiones**
+
+- La API lee la web construida al arrancar y la guarda en memoria; cada archivo y cada pantalla es una ruta. El `serveStatic` de Hono busca en el disco lo que pide cada visita; acá lo que no estaba al arrancar no existe. De paso, los logs anotan `/calificar/:token` y no el link.
+- El mapa de pantallas pasa a `@bas/shared`: el servidor lo necesita para responder 404 en una dirección inventada (FUN-A4). Dos tests lo comparan con la spec y con las rutas de la web.
+- `Cache-Control: no-store` pasa a ser lo normal en toda respuesta, no solo en `/api`. Lo que se puede guardar lo dice.
+- La imagen parte de Node 24.24.0, fijado por digest. La versión tiene 24 días y trae arreglos de seguridad; la reconstrucción de la imagen, 12. La alternativa con más de 14 en las dos cosas era 24.23.0, sin esos arreglos.
+- `.dockerignore` es una lista de lo que entra, no de lo que queda afuera.
+- `/calificar/*` lleva `no-referrer` y `noindex` desde ahora. Se ponen por fuera de `etag()`: en la segunda visita, el 304 pierde las cabeceras propias de la ruta y el navegador se queda con las generales. Lo encontró `security-reviewer`, y vale también para las fotos (`BE-5`).
+- Si dos rutas coinciden, el log anota la primera, que es la que responde. Antes, una redirección a WhatsApp habría quedado como visita a la publicación.
+- Los ajustes de Railway quedan en una tabla (OPERACIONES §3). `railway.json` deja de leerse el 1 de enero de 2027, y su reemplazo pide un paquete y una herramienta más.
+
+**Desvíos**
+
+- En la máquina del autor no hay Docker. La imagen se construye y se prueba en CI, en un trabajo nuevo. Acá se repitieron sus pasos en una carpeta temporal.
+- Se sumó `pnpm sitio <dirección>`, que mira la app desde afuera. Lo usa CI contra el contenedor y sirve después contra la dirección pública.
+
+**Tests:** 57 nuevos, de API, documentos y del verificador. Se rompió el código de 15 formas y los tests lo notaron en 14; la otra mostró que calcular la etiqueta de cada archivo sobraba, y se quitó. Con la misma estructura de la imagen y variables de producción inventadas, la web abrió en un Chromium de celular sin bloqueos de la política de contenido. **Sin probar acá:** la imagen en sí, arrancar sin root y la señal de apagado. Lo hace el trabajo «Contenedor» de CI.
+
+**Deuda**
+
+- Railway anota por su cuenta la dirección y la IP de cada visita, incluidos los links de calificación. Se decide antes de `BE-11`.
+- Al desplegar, todavía en `INF-6`: cabeceras desde la dirección pública, si Railway comprime las respuestas de la API, límites detrás de su proxy, y mirar Safari, los íconos y la fuente de respaldo en un celular.
+
+---
+
 ## 2026-12-31 · `INF-4` — Configurar Supabase
 
 **Autor:** Claude Code; el autor hizo los pasos del panel y puso las contraseñas · **Estado:** cerrada

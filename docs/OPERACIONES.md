@@ -48,8 +48,19 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'
 
 1. CI en verde sobre `main`.
 2. Si hay migraciones, van primero, de a un proyecto (§9): `dev`, `pnpm test:supabase`, y recién después `prod`.
-3. Railway construye la imagen y la cambia cuando `/api/health` responde.
-4. Verificar: entrar, buscar, abrir una publicación y `GET /api/keepalive`.
+3. Railway construye el [`Dockerfile`](../Dockerfile) y cambia de versión cuando `/api/health` responde.
+4. `pnpm sitio https://…`: mira desde afuera las cabeceras, la web, los 404 y el control de `Origin`.
+5. Verificar a mano: entrar, buscar, abrir una publicación y `GET /api/keepalive`.
+
+**Ajustes del servicio en Railway.** Van en el panel o por su conector, no en un archivo: `railway.json` deja de leerse el 1 de enero de 2027 y su reemplazo pide otro paquete y otra herramienta para un solo servicio.
+
+| Ajuste | Valor | Por qué |
+|---|---|---|
+| Región | `us-east4-eqdc4a`, una réplica | Junto a la base ([ADR-011](adr/011-base-y-api-en-virginia.md)). Una sola, porque los límites de uso se cuentan en memoria |
+| Control de salud | `/api/health` | Sin él, cambia de versión antes de que la nueva responda |
+| Tiempo de apagado | 10 segundos | La API se da 8 para terminar los pedidos en curso |
+| Comando de arranque | Vacío | Con uno propio, Node puede no recibir la señal de apagado |
+| CDN | Apagada | Los archivos que se pueden guardar ya lo dicen en su cabecera |
 
 **Volver atrás:** desde Railway se restaura el despliegue anterior. Las migraciones no se revierten: por eso las que rompen van en dos pasos ([`MODELO_DE_DATOS.md`](MODELO_DE_DATOS.md) §6).
 

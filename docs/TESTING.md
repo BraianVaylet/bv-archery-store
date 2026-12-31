@@ -9,6 +9,7 @@
 | API | Vitest + `app.request()` de Hono + PGlite | Contrato, autorización, límites, errores | Siempre |
 | Interfaz | Vitest + Testing Library | Formularios, estados, accesibilidad por rol | Siempre |
 | Punta a punta | Playwright, celular y escritorio, con axe | Recorridos de [`FUNCIONAL.md`](FUNCIONAL.md) §4 | CI |
+| Contenedor | Docker y `pnpm sitio` | Que la imagen arranque sin root, sirva la web, tenga las cabeceras y se apague bien | CI |
 | Contra Supabase real | Vitest, proyecto de desarrollo | Auth, Storage, pooler y carreras entre dos conexiones | A mano, antes de cada versión |
 
 **PGlite** es Postgres compilado para correr dentro de Node. Permite probar RLS de verdad sin Docker, que no está instalado en tu máquina ([ADR-009](adr/009-tests-con-pglite.md)).

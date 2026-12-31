@@ -4,7 +4,7 @@ export { argentineYear, formatRelativeDate } from './dates.ts';
 export * from './errors.ts';
 export { type Allowance, LIMITS, USAGE } from './limits.ts';
 export { formatNumber, formatPrice, type Price, parsePrice } from './money.ts';
-export { listingPath } from './paths.ts';
+export { listingPath, PAGE_PATHS } from './paths.ts';
 export { normalizePhone } from './phone.ts';
 export { formatAverage } from './rating.ts';
 export {

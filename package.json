@@ -17,6 +17,7 @@
     "colores": "node scripts/colors.ts",
     "iconos": "node scripts/icons.ts",
     "bundle": "node scripts/bundle.ts",
+    "sitio": "node scripts/site.ts",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.json && tsc -p e2e/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",

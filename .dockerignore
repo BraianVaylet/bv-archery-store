@@ -1,0 +1,14 @@
+# Al revés que siempre: no entra nada que no esté en la lista. Así .env nunca llega a la imagen.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!packages
+
+**/.env*
+**/node_modules
+**/dist
+**/*.test.ts
+**/*.test.tsx
+packages/api/src/test

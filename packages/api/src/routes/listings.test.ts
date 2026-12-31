@@ -23,6 +23,7 @@ beforeEach(async () => {
   app = createApp({
     appUrl: 'https://ejemplo.test',
     logger: createLogger('silent'),
+    web: null,
     clientIp: { header: 'X-Real-IP', hashSecret: 'prueba' },
     services: createServices(db),
   });

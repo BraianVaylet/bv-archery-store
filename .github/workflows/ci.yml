@@ -51,6 +51,47 @@ jobs:
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm test:e2e
 
+  # La imagen que construye Railway, con ajustes de producción inventados. No se publica en ningún lado.
+  container:
+    name: Contenedor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: docker build --tag bas .
+      - name: Sin variables no arranca
+        run: |
+          if docker run --rm bas > salida.txt 2>&1; then exit 1; fi
+          grep 'Faltan variables' salida.txt
+      - name: Arranca sin root y sin poder escribir en el disco
+        run: |
+          docker run --detach --name bas --publish 3000:3000 \
+            --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --env APP_URL=https://ejemplo.test \
+            --env DATABASE_URL=postgresql://app_api@localhost:5432/postgres \
+            --env CLIENT_IP_HEADER=x-real-ip \
+            --env IP_HASH_SECRET="$(openssl rand -hex 32)" \
+            bas
+          curl --silent --fail --output /dev/null --retry 20 --retry-delay 1 --retry-all-errors \
+            http://localhost:3000/api/health
+          test "$(docker exec bas id -u)" = 1000
+      - run: pnpm sitio http://localhost:3000
+      - name: Con la señal de apagado termina bien
+        run: |
+          docker stop --timeout 10 bas
+          test "$(docker inspect --format '{{.State.ExitCode}}' bas)" = 0
+          docker logs bas | grep '"signal":"SIGTERM"'
+      - if: failure()
+        run: docker logs bas
+
   # Aparte: una vulnerabilidad recién publicada pone esto en rojo sin que el PR tenga la culpa.
   audit:
     name: Dependencias

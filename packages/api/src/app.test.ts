@@ -22,6 +22,7 @@ const start = (hashSecret = 'prueba') =>
   createApp({
     appUrl: APP_URL,
     logger: createLogger('info', (line) => logs.push(line)),
+    web: null,
     clientIp: { header: 'X-Real-IP', hashSecret },
     services: createServices({
       transaction: async () => {

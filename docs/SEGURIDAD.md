@@ -80,7 +80,7 @@ La API no arranca si `DATABASE_URL` entra con un rol que no sea `app_api`, trae 
 - Se quitan caracteres de control, invisibles y de dirección de texto (`U+202E` y similares), que sirven para disfrazar nombres o dejarlos en blanco.
 - Zod corre con `jitless`: por defecto genera código con `new Function`, que la CSP bloquea.
 
-Cabeceras de todas las respuestas:
+Cabeceras de todas las respuestas de la app. Un pedido mal formado lo corta antes el servidor HTTP, con un 400 vacío y sin ellas:
 
 ```
 Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self';
@@ -151,4 +151,6 @@ La cámara se abre desde el selector de archivos, que no necesita ese permiso.
 
 Guardamos nombre, correo y celular, solo para lo que hace falta. La política de privacidad lo dice en palabras simples, y «Borrar mi cuenta» los elimina. Antes de publicar hay que revisar qué exige la ley argentina de datos personales (25.326): `DEC-4`.
 
-Los logs no llevan correo, celular, contraseñas, códigos, cookies ni tokens. La IP nunca se guarda: en los logs y en los reportes va su HMAC.
+Los logs no llevan correo, celular, contraseñas, códigos, cookies ni tokens. La app nunca guarda la IP: en los logs y en los reportes va su HMAC.
+
+**Railway sí la guarda.** Su registro HTTP anota la [dirección pedida y la IP](https://docs.railway.com/cli/logs#http-json-output) de cada visita, 7 días en el plan Hobby. Ahí van a quedar también los links de calificación. Qué hacer se decide antes de `BE-11`.

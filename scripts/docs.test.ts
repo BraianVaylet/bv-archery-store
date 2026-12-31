@@ -8,6 +8,7 @@ import {
   ERRORS,
   FIELD_CODES,
   HANDS,
+  PAGE_PATHS,
   SCORES,
   USAGE,
 } from '../packages/shared/src/index.ts';
@@ -52,6 +53,16 @@ describe('docs/API.md §6', () => {
       ]);
     expect(documented.length).toBeGreaterThan(10);
     expect(ERRORS).toEqual(Object.fromEntries(documented));
+  });
+});
+
+describe('specs/000-fundaciones', () => {
+  it('FUN-A4: las pantallas son las del mapa', () => {
+    const documented = rows(section('specs/000-fundaciones/spec.md', 'Mapa de pantallas'))
+      .flatMap(([path = '']) => [...path.matchAll(/`([^`]+)`/g)].map(([, name]) => name))
+      // La resuelve el servidor: no es una pantalla.
+      .filter((path) => path !== '/p/:shortId/whatsapp');
+    expect([...PAGE_PATHS].sort()).toEqual(documented.sort());
   });
 });
 
