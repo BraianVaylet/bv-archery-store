@@ -17,9 +17,9 @@ Las secciones vacías se omiten.
 
 ---
 
-## 2026-12-30 · `INF-4` — Configurar Supabase
+## 2026-12-31 · `INF-4` — Configurar Supabase
 
-**Autor:** Claude Code; el autor hizo los pasos del panel · **Estado:** parcial
+**Autor:** Claude Code; el autor hizo los pasos del panel y puso las contraseñas · **Estado:** cerrada
 
 **Decisiones**
 
@@ -28,6 +28,19 @@ Las secciones vacías se omiten.
 - Las funciones de la base pasan de `search_path = ''` a `pg_catalog, pg_temp`. Con la ruta vacía, quien ejecutara SQL como `app_api` podía crear un tipo `uuid` falso y correr código como el dueño de las tablas, salteando RLS. Lo encontró `security-reviewer`; el ataque quedó como test. Se corrigió en los archivos porque todavía no estaban aplicados en ningún lado.
 - `pnpm test:supabase` solo corre si la base dice que es la de desarrollo de ese proyecto. Una lista de proyectos prohibidos falla abierta el día que nadie la actualiza; una marca que falta, no.
 - Las migraciones las aplica el conector de Supabase. La alternativa, `supabase db push`, pide otra herramienta y la clave de administración de producción en esta máquina.
+
+**Desvíos**
+
+- Se sumó exigir conexión cifrada, que no estaba en los pasos. La API ya verifica el certificado; esto cubre a cualquier otro programa que use la contraseña.
+- El conector anota cada migración con la hora en que la aplica. Se le puso la versión del archivo, después de comprobar que el texto era el mismo.
+- `archery-dev` todavía acepta las claves `anon` y `service_role` antiguas. En `archery-prod` ya responden 401.
+
+**Tests:** 26 contra `archery-dev`, por el pooler y con `app_api`: permisos, 40 transacciones de dos personas mezcladas, cuatro carreras, Auth y fotos. Pasaron. Después se agregó el de conexión cifrada y se ajustó el de la Data API, que se conformaba con cualquier error: falta correrlos con las claves. Las dos bases se compararon entre sí —columnas, permisos, políticas, funciones, índices, restricciones y disparadores— y son iguales. En `prod`, el largo y el vencimiento del código y el reenvío de IP los confirmó el autor mirando el panel.
+
+**Deuda**
+
+- Un test de `pnpm test` falló una vez y no quedó anotado cuál. Después pasó en más de doce corridas, seis con la máquina cargada. Sospecha sin confirmar: `scripts/bundle.test.ts`, que borra carpetas temporales. Si vuelve, guardar la salida completa.
+- Cómo se modera en `prod` sin dejar su `DATABASE_ADMIN_URL` en `.env`: se define en `BE-13`.
 
 ---
 

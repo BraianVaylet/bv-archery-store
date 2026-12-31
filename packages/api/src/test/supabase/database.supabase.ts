@@ -1,8 +1,10 @@
 import { globSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Tx, withUser } from '../../repositories/database.ts';
+import { connectPostgres } from '../../repositories/postgres.ts';
 import { createListing, type TestListing } from '../factories.ts';
 import { createAccount, type OpenProject, openProject } from './open.ts';
+import { readProject } from './project.ts';
 
 const DENIED = { code: '42501' };
 
@@ -69,8 +71,20 @@ describe('INF-4: la base migrada', () => {
     // Con una clave que no sirve también daría error: primero, que sirva.
     const accounts = await project.request('/auth/v1/admin/users?per_page=1');
     expect(accounts.status).toBe(200);
-    const response = await project.request('/rest/v1/');
-    expect(response.ok).toBe(false);
+    // Prendida contesta PGRST205: busca la tabla y no la encuentra.
+    const response = await project.request('/rest/v1/nada');
+    expect(await response.json()).toMatchObject({ code: 'PGRST002' });
+  });
+
+  it('no acepta conexiones sin cifrar', async () => {
+    const url = new URL(readProject(process.env).databaseUrl);
+    // Si la aceptara, la contraseña de verdad no viaja.
+    url.password = 'ninguna';
+    const plain = connectPostgres({ url: url.href, caCert: null, onIdleError() {} });
+    const attempt = plain.transaction((tx) => tx.query('select 1')).finally(plain.close);
+    await expect(attempt).rejects.toMatchObject({
+      cause: { message: expect.stringContaining('SSL connection is required') },
+    });
   });
 });
 

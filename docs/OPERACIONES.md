@@ -146,11 +146,11 @@ Una vez en cada uno, en este orden. Lo que no se puede guardar en el repositorio
 
 | Paso | Dónde | Cómo se comprueba |
 |---|---|---|
-| Apagar la Data API | Integrations › Data API › «Enable Data API» | `GET /rest/v1/nada` deja de contestar `PGRST205`, que quiere decir «prendida, y no encuentro esa tabla» |
+| Apagar la Data API | Integrations › Data API › «Enable Data API» | `GET /rest/v1/nada` contesta `PGRST002`. Prendida contesta `PGRST205`: busca esa tabla y no la encuentra |
 | Migrar | Ver abajo | La lista de versiones es la de `supabase/migrations/` |
 | Marcar la base, **solo en `dev`** | `comment on database postgres is 'desarrollo:<proyecto>'` | Sin la marca, `pnpm test:supabase` no corre |
 | Contraseña de `app_api` | `pnpm clave-base` y SQL Editor | La API entra por el pooler |
-| Exigir conexión cifrada | Database › Settings › SSL Configuration | A la vista. La base se reinicia |
+| Exigir conexión cifrada | Database › Settings › SSL Configuration | En `dev`, `pnpm test:supabase`; en `prod`, a la vista. El panel avisa que la base se reinicia, y al activarlo no se reinició |
 | Correo obligatorio | Authentication › Sign In / Providers › Email › «Confirm email» | `mailer_autoconfirm` es `false` |
 | Código de 6 dígitos, 900 segundos | El mismo panel: «Email OTP Length» y «Email OTP Expiration» | En `dev`, `pnpm test:supabase`; en `prod`, a la vista |
 | Reenvío de IP | Authentication › Rate Limits › «Enable IP address forwarding» | A la vista |
@@ -159,7 +159,7 @@ Una vez en cada uno, en este orden. Lo que no se puede guardar en el repositorio
 
 El bucket `photos` no está en la lista porque lo crea una migración: así es igual en los dos.
 
-**Migrar.** Las aplica Claude Code con el conector de Supabase, de a un proyecto y con tu aprobación cada vez. Cada una queda anotada en `supabase_migrations.schema_migrations` con la versión de su archivo, y se compara su texto con el del repositorio. Como el registro es el mismo que usa la herramienta oficial, `supabase db push` también sirve.
+**Migrar.** Las aplica Claude Code con el conector de Supabase, de a un proyecto y con tu aprobación cada vez. Cada una queda anotada en `supabase_migrations.schema_migrations` con la versión de su archivo, y se compara su texto con el del repositorio. Como el registro es el mismo que usa la herramienta oficial, `supabase db push` también sirve. El conector puede pedir una confirmación en pantalla: vence a los 10 minutos y, si vence, esa migración no se aplicó.
 
 **Comprobar `prod`.** `pnpm test:supabase` no corre ahí, a propósito. Esta consulta, de solo lectura, tiene que devolver `true` en todo:
 
