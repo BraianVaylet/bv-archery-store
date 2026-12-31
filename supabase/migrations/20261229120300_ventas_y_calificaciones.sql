@@ -44,7 +44,7 @@ grant select on app.ratings to app_api;
 create policy read_all on app.ratings for select to app_api using (true);
 
 create function app.guard_sale() returns trigger
-language plpgsql set search_path = ''
+language plpgsql set search_path = pg_catalog, pg_temp
 as $$
 begin
   if old.voided_at is not null then
@@ -60,7 +60,7 @@ create trigger guard before update on app.sales
 
 -- Controles al confirmar: al menos una foto, y «vendida» si y solo si hay una venta vigente.
 create function app.check_listing() returns trigger
-language plpgsql security definer set search_path = ''
+language plpgsql security definer set search_path = pg_catalog, pg_temp
 as $$
 declare
   target uuid;
@@ -95,7 +95,7 @@ create constraint trigger check_at_commit after insert or update on app.sales
 -- El celular de una publicación, para armar la redirección a WhatsApp. Única salida para un tercero.
 create function app.contact_for(p_short_id text)
 returns table (phone_e164 text, seller_name text, title text)
-language sql stable security definer set search_path = ''
+language sql stable security definer set search_path = pg_catalog, pg_temp
 as $$
   select c.phone_e164, p.display_name, l.title
   from app.listings l
@@ -107,7 +107,7 @@ $$;
 -- `by_score` va del 1 al 5. Publicaciones son las activas más las ventas.
 create function app.seller_stats(p_seller_id uuid)
 returns table (average float8, ratings int, by_score int[], sales int, listings int)
-language sql stable security definer set search_path = ''
+language sql stable security definer set search_path = pg_catalog, pg_temp
 as $$
   select r.average, r.total, r.by_score, s.total, s.total + l.total
   from (select avg(score)::float8 as average, count(*)::int as total,
@@ -124,7 +124,7 @@ $$;
 -- Lo que muestra un link de calificación. La firma ya la revisó la API.
 create function app.rating_link_info(p_sale_id uuid)
 returns table (state text, seller_name text, listing_title text)
-language sql stable security definer set search_path = ''
+language sql stable security definer set search_path = pg_catalog, pg_temp
 as $$
   select case
            when exists (select 1 from app.ratings r where r.sale_id = s.id) then 'used'
@@ -141,7 +141,7 @@ $$;
 -- Todos los controles en una transacción. El `for update` ordena esto con volver a publicar:
 -- gana el que llega primero y el otro ve el resultado.
 create function app.submit_rating(p_sale_id uuid, p_score int, p_comment text) returns uuid
-language plpgsql security definer set search_path = ''
+language plpgsql security definer set search_path = pg_catalog, pg_temp
 as $$
 declare
   sale app.sales;

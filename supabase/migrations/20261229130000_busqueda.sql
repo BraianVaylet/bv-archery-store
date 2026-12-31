@@ -6,7 +6,7 @@
 -- título y marca: así «arco» no trae «marco», y «shibuia» trae «Shibuya».
 -- Las que no dicen nada («de», «%») se ignoran; si no queda ninguna, no hay resultados.
 create function app.search_listings(p_words text[], p_similarity real) returns setof uuid
-language plpgsql stable security definer set search_path = ''
+language plpgsql stable security definer set search_path = pg_catalog, pg_temp
 as $$
 begin
   perform set_config('pg_trgm.word_similarity_threshold', p_similarity::text, true);

@@ -126,7 +126,7 @@ describe('borrar', () => {
               (select count(*)::int from app.listing_contacts where listing_id = l.id) as contacts,
               (select count(*)::int from app.listing_photos where listing_id = l.id) as photos,
               (select count(*)::int from app.storage_trash
-               where storage_key = 'foto-' || right(l.short_id, 6)) as queued
+               where storage_key = 'prueba/' || right(l.short_id, 6)) as queued
        from app.listings l where id = $1`,
       [listing.id],
     );

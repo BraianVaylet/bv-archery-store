@@ -124,7 +124,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Pasos:** migraciones por tema, sin `reports` ni `moderation_log`, que van en `BE-13` · `createTestDb()` que las aplica como en producción · `withUser` · fábricas de datos.
 **Listo cuando:** hay un test permitido y uno denegado por tabla y rol · `anon` y `authenticated` no leen nada · un test compara cada `check` con su lista en `@bas/shared` · todos los triggers de §4 probados.
 
-### `[ ] INF-4` · 👤 Configurar Supabase · P0
+### `[x] INF-4` · 👤 Configurar Supabase · P0
+*Cerrada el 2026-12-31. Se sumó exigir conexión cifrada. Falta deshabilitar las claves antiguas en `dev`.*
+
 **Depende de:** `INF-3`, `SPK-1`.
 **Pasos:** apagar la Data API · migrar `dev` y `prod` · poner contraseña a `app_api` · crear el bucket privado · confirmar correo obligatorio, códigos de 6 dígitos y 15 minutos de validez · activar el reenvío de IP · deshabilitar las claves `anon` y `service_role` antiguas.
 **Listo cuando:** la lista está repetida en los dos proyectos y `pnpm test:supabase` pasa contra `dev`.

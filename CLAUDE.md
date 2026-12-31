@@ -50,6 +50,8 @@ pnpm lint         Biome, capas y colores
 pnpm typecheck
 pnpm test         dominio, base (PGlite), API e interfaz
 pnpm test:e2e     Playwright, en celular y escritorio, con axe
+pnpm test:supabase
+                  contra `archery-dev`. Usa `.env`: la corre el autor
 ```
 
 Gate para cerrar cualquier tarea: `pnpm lint && pnpm typecheck && pnpm test`.

@@ -17,6 +17,8 @@
 
 **El cliente `pg`** se prueba aparte, contra PGlite detrás de un socket (`test/wire.ts`): confirmar, deshacer, cortes de conexión y cifrado. No devuelven todo igual: un `count(*)` es texto en `pg` y número en PGlite. En las consultas, convertirlo con `::int`.
 
+**Nunca corre contra producción.** Las tres direcciones de `.env` tienen que ser del mismo proyecto, y su base tiene que decir que es la de desarrollo de ese proyecto ([`OPERACIONES.md`](OPERACIONES.md) §9). Es al revés de una lista de proyectos prohibidos: si alguien se olvida de marcar, no corre.
+
 ## 2. Reglas
 
 - El nombre del test empieza con el ID del criterio: `it('MIS-A13: no se puede reabrir una venta calificada')`.
@@ -73,4 +75,4 @@ Del lado de la base, con el rol `app_api`:
 | `pnpm test` | Dominio, base, API e interfaz | `INF-1` |
 | `pnpm bundle` | Después de `pnpm build`: tamaño del JavaScript inicial, rastros de Supabase, `data:` en los estilos y fuentes precargadas de más | `INF-2` |
 | `pnpm test:e2e` | Playwright contra `pnpm dev`, en celular y escritorio, con axe. La primera vez: `pnpm exec playwright install --only-shell chromium` | `UI-4` |
-| `pnpm test:supabase` | Contra el proyecto de desarrollo. Se niega a correr si la dirección es la de producción | `INF-4` |
+| `pnpm test:supabase` | Contra el proyecto de desarrollo, con las claves de `.env`. Crea cuentas `@suite.ejemplo.test` y las borra; no manda correos | `INF-4` |
