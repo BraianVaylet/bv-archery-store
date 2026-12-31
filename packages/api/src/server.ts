@@ -24,7 +24,12 @@ const db = connectPostgres({
   caCert: config.databaseCaCert,
   onIdleError: (err) => logger.warn({ err }, 'se cortó una conexión con la base'),
 });
-const app = createApp({ appUrl: config.appUrl, logger, services: createServices(db) });
+const app = createApp({
+  appUrl: config.appUrl,
+  logger,
+  clientIp: { header: config.clientIpHeader, hashSecret: config.ipHashSecret },
+  services: createServices(db),
+});
 const server = serve({ fetch: app.fetch, port: config.port }, () => {
   logger.info({ port: config.port }, 'API lista');
 }) as Server;

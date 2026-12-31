@@ -1,5 +1,6 @@
 import { X509Certificate } from 'node:crypto';
 import { LOG_LEVELS, type LogLevel } from './infra/logger.ts';
+import { randomToken } from './infra/random.ts';
 
 export interface Config {
   /** Origen público, sin barra final. Se compara contra `Origin`. */
@@ -9,7 +10,13 @@ export interface Config {
   databaseUrl: string;
   /** Contra qué se verifica la base. Nulo solo en la propia máquina. */
   databaseCaCert: string | null;
+  /** En qué cabecera pone el proxy la IP de quien pide. Nula solo en la propia máquina. */
+  clientIpHeader: string | null;
+  ipHashSecret: string;
 }
+
+/** 32 bytes en base64url. Los secretos se generan así: ver docs/OPERACIONES.md §2. */
+const MIN_SECRET = 43;
 
 /** Solo un origen, y con HTTPS salvo en la propia máquina. */
 function origin(value: string): string | undefined {
@@ -44,6 +51,12 @@ function certificate(value: string): string | undefined {
   }
 }
 
+/** Las dos de siempre traen una lista, y su primera parte la escribe quien quiera. */
+const headerName = (value: string) =>
+  /^[a-z0-9-]+$/i.test(value) && !/^(x-forwarded-for|forwarded)$/i.test(value) ? value : undefined;
+
+const secret = (value: string) => (value.length >= MIN_SECRET ? value : undefined);
+
 /**
  * Lee las variables de entorno y se niega a arrancar si falta una o está mal.
  * Cada tarea suma las suyas cuando las usa; la lista completa está en `.env.example`.
@@ -57,13 +70,26 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   };
 
   const url = read('DATABASE_URL', databaseUrl);
-  const isLocal = url !== undefined && new URL(url).hostname === 'localhost';
+  const isLocal = (address: string | undefined) =>
+    address !== undefined && new URL(address).hostname === 'localhost';
+  const appUrl = read('APP_URL', origin);
+  /** Vacía en la propia máquina, vale `byDefault`. Publicada, no arranca. */
+  const orLocal =
+    <T>(parse: (value: string) => T | undefined, byDefault: () => T) =>
+    (value: string) =>
+      value === '' && isLocal(appUrl) ? byDefault() : parse(value);
+
   const config = {
-    appUrl: read('APP_URL', origin),
+    appUrl,
     port: read('PORT', port, '3000'),
     logLevel: read('LOG_LEVEL', (value) => LOG_LEVELS.find((level) => level === value), 'info'),
     databaseUrl: url,
-    databaseCaCert: read('DATABASE_CA_CERT', (value) => (isLocal ? null : certificate(value))),
+    databaseCaCert: read('DATABASE_CA_CERT', (value) => (isLocal(url) ? null : certificate(value))),
+    clientIpHeader: read(
+      'CLIENT_IP_HEADER',
+      orLocal<string | null>(headerName, () => null),
+    ),
+    ipHashSecret: read('IP_HASH_SECRET', orLocal(secret, randomToken)),
   };
   if (invalid.length > 0) {
     throw new Error(

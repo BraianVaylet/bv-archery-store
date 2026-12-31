@@ -29,14 +29,20 @@ Sin base, la API arranca igual y responde 503 en lo que la necesita. La cookie d
 | `SUPABASE_URL` | No | Auth y Storage |
 | `SUPABASE_SECRET_KEY` | **Sí** | Clave `sb_secret_…`. Saltea RLS |
 | `RATING_LINK_SECRET` | **Sí** | Firma de los links de calificación |
-| `IP_HASH_SECRET` | **Sí** | HMAC de IP en reportes |
-| `CLIENT_IP_HEADER` | No | Cabecera del proxy con la IP real. En Railway, `x-real-ip`. En tu máquina va vacía: no hay proxy |
+| `IP_HASH_SECRET` | **Sí** | HMAC de la IP en los límites, los logs y los reportes. Al menos 32 bytes. Vacía en `localhost`, se inventa una por arranque |
+| `CLIENT_IP_HEADER` | No | Cabecera del proxy con la IP real. En Railway, `x-real-ip`. Obligatoria salvo en `localhost`, donde no hay proxy |
 | `MEDIA_CACHE_DIR`, `MEDIA_CACHE_MAX_MB` | No | Copia de fotos en disco |
 | `LOG_LEVEL`, `PORT` | No | |
 
 `DATABASE_ADMIN_URL`, con el dueño de las tablas, solo se usa desde tu máquina para migrar y moderar. **No se carga en Railway.**
 
-**Cambiar un secreto:** se carga el nuevo en Railway y se vuelve a desplegar. Cambiar `RATING_LINK_SECRET` invalida los links pendientes; el vendedor puede compartir el nuevo desde «Mis ventas».
+**Generar un secreto:** 32 bytes al azar, uno distinto para cada variable y cada entorno.
+
+```
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+**Cambiar un secreto:** se carga el nuevo en Railway y se vuelve a desplegar. Cambiar `RATING_LINK_SECRET` invalida los links pendientes; el vendedor puede compartir el nuevo desde «Mis ventas». Al cambiar `IP_HASH_SECRET`, la misma red aparece en los logs con otro `ipHash`: no hacerlo en medio de un incidente.
 
 ## 3. Publicar una versión
 
@@ -112,9 +118,13 @@ Los logs de Supabase duran un día en el plan gratuito. Los propios quedan en Ra
 4. Avisar a los usuarios si hubo datos personales expuestos. Qué exige la ley se define en `DEC-4`.
 
 **Alguien está juntando celulares**
-1. Buscar en los logs las redirecciones a WhatsApp por IP.
+1. En los logs, buscar los pedidos con `route` igual a `/p/:shortId/whatsapp` y agruparlos por `ipHash`. Es la red con hash: dice si es una sola o muchas, no cuál.
 2. Bajar el límite en `limits.ts` y desplegar.
 3. Si sigue, pedir cuenta para contactar. Es un cambio de spec (DET-A5).
+
+**Muchos reciben 429 sin haber hecho nada**
+1. Mirar `ipHash` en los logs. Si es `null` en todos, la cabecera no llega y todos comparten una cuenta: revisar `CLIENT_IP_HEADER`.
+2. Si es el mismo en todos, hay un proxy nuevo adelante y la cabecera trae su IP ([`SEGURIDAD.md`](SEGURIDAD.md) §8).
 
 **Se agotó el cupo de correo**
 1. Nadie nuevo puede registrarse; los que ya tienen cuenta ingresan igual.

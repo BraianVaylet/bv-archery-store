@@ -209,7 +209,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ## Fase 2 — Cuenta
 
-### `[ ] BE-1` · Límites de uso · P0
+### `[x] BE-1` · Límites de uso · P0
+*Cerrada el 2026-12-30. Hoy solo la búsqueda tiene endpoint. Los demás límites los aplica cada tarea: `BE-3`, `BE-5`, `BE-9` y `BE-13`.*
+
 **Depende de:** `INF-5`, `SPK-1`. **Referencia:** [`SEGURIDAD.md`](SEGURIDAD.md) §8.
 **Pasos:** además de los límites, sumar al log la IP con hash: hace falta para el incidente «juntan celulares» de [`OPERACIONES.md`](OPERACIONES.md) §8.
 **Listo cuando:** los límites salen de `limits.ts` · una cabecera de IP inventada no los esquiva · la memoria que usan tiene un tope.
