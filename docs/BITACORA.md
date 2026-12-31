@@ -17,6 +17,25 @@ Las secciones vacías se omiten.
 
 ---
 
+## 2026-12-30 · `DEC-3` — Región de la base
+
+**Autor:** el autor decide, Claude Code documenta · **Estado:** parcial, falta confirmar la verificación en dos pasos y las contraseñas en el gestor
+
+**Decisiones**
+
+- La base va en Virginia, al lado de la API ([ADR-011](adr/011-base-y-api-en-virginia.md)).
+- Los dos proyectos de Supabase quedaron en `us-east-1`, con Postgres 17, y el de Railway está creado. Se comprobó mirándolos, sin cambiar nada.
+
+**Desvíos**
+
+- El plan decía São Paulo. Se eligió sin mirar en qué regiones corre Railway.
+
+**Deuda**
+
+- El 21 de octubre de 2026 Railway tuvo un incidente: se descifraron variables de hasta el 1,85 % de los espacios de trabajo ([informe](https://blog.railway.com/p/incident-report-october-security-incident)). Sigue en el plan. Antes de cargar las claves en `INF-6`, volver a mirar si hubo novedades.
+
+---
+
 ## 2026-12-29 · `FE-6` — Filtros
 
 **Autor:** Claude Code · **Estado:** cerrada

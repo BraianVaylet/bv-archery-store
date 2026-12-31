@@ -13,7 +13,7 @@ Entornos, configuración, publicación, y qué hacer cuando algo falla.
 | Desarrollo | Local | Proyecto Supabase `dev` | SMTP propio, a tu casilla |
 | Producción | Railway | Proyecto Supabase `prod` | SMTP propio |
 
-El plan gratuito permite dos proyectos activos por cuenta: uno para cada uno.
+El plan gratuito permite dos proyectos activos por cuenta: uno para cada uno. Todo corre en Virginia: Supabase en `us-east-1` y Railway en US East ([ADR-011](adr/011-base-y-api-en-virginia.md)).
 
 ## 2. Variables
 

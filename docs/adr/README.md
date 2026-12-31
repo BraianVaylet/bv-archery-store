@@ -14,3 +14,4 @@ Una decisión por archivo: contexto, decisión, alternativas y consecuencias. Un
 | [008](008-correo-con-smtp-propio.md) | Correo con SMTP propio | Aceptada; proveedor en `DEC-6` |
 | [009](009-tests-con-pglite.md) | Tests de base con PGlite | Aceptada, 2026-12-29 |
 | [010](010-dos-monedas-sin-conversion.md) | Dos monedas sin conversión | Aceptada, 2026-12-29 |
+| [011](011-base-y-api-en-virginia.md) | La base y la API en Virginia | Aceptada por el autor, 2026-12-30 |
