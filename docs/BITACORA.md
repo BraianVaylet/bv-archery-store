@@ -41,6 +41,22 @@ Las secciones vacías se omiten.
 
 - Un test de `pnpm test` falló una vez y no quedó anotado cuál. Después pasó en más de doce corridas, seis con la máquina cargada. Sospecha sin confirmar: `scripts/bundle.test.ts`, que borra carpetas temporales. Si vuelve, guardar la salida completa.
 - Cómo se modera en `prod` sin dejar su `DATABASE_ADMIN_URL` en `.env`: se define en `BE-13`.
+## 2026-12-30 · `FE-6` — El precio que volvía solo
+
+**Autor:** Claude Code · **Estado:** cerrada
+
+**Fallas encontradas**
+
+- El test de punta a punta `EXP-A9` fallaba cada tanto: al pasar a dólares, el «Desde» en pesos volvía a la dirección. Era una falla de la app, no del test. Salir del campo arranca un reloj de 300 ms. Si se cumplía recién dibujada la dirección nueva y antes de que React corriera los efectos, mandaba el precio viejo. Se reproduce apretando el botón unos 200 ms.
+- En un aparato lento pasaba lo mismo al corregir el precio y tocar «Ver en dólares» enseguida: el reloj se cumplía antes del dibujo.
+- Escribir un precio y tocar «Limpiar» enseguida lo traía de vuelta siempre, en cualquier aparato.
+
+**Decisiones**
+
+- Lo escrito se compara con lo último que se mandó, no con lo que está dibujado. El dibujo llega después y puede no llegar nunca, si otro toque deshizo ese cambio.
+- El campo se pone al día en cada navegación, aunque su valor en la dirección sea el mismo que antes, y junto con el dibujo.
+
+**Tests:** 3 nuevos, uno por caso; los tres fallaban. Dejan a React dibujar de a partes: con `act`, el dibujo y sus efectos son un solo paso y la falla no aparece. Sacar cualquiera de las tres partes del arreglo hace fallar al menos uno. En Chromium, un barrido de 28 pruebas falló 9 veces con el código viejo y ninguna con el nuevo.
 
 ---
 
@@ -68,7 +84,6 @@ Las secciones vacías se omiten.
 
 - Al pasar el límite de la búsqueda se ve «Algo salió mal. Probá de nuevo.»: ninguna spec dice qué mostrar. Decide el autor.
 - Los logs guardan ahora la red con hash. Sumarlo a la política de privacidad, en `DEC-4`.
-- El test de punta a punta `EXP-A9`, de `FE-6`, falló una vez en escritorio: al pasar a dólares, el «Desde» en pesos quedó en la dirección. Después pasó 30 de 30, y no se reprodujo frenando la CPU ni bloqueando la página. Sospecha sin confirmar: el reloj de 300 ms de `useDraft`. Si es eso, también le puede pasar a una persona.
 
 ---
 

@@ -9,6 +9,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -163,6 +164,78 @@ describe('precio', () => {
     expect(pressed('Moneda')).toEqual(['Dólares']);
     expect(price('Desde').value).toBe('');
     expect(screen.queryByText(/afuera/)).toBeNull();
+  });
+
+  describe('en un aparato lento, lo escrito no deshace lo que se tocó después', () => {
+    beforeEach(() => {
+      api.answer = (params) =>
+        listingPage(listings(1), { otherCurrencyTotal: params.get('currency') === 'ARS' ? 3 : 0 });
+    });
+
+    const nextTurn = () => new Promise((done) => setImmediate(done));
+    const until = async (isDrawn: () => boolean) => {
+      while (!isDrawn()) await nextTurn();
+    };
+    /**
+     * Deja a React dibujar de a partes, como en el navegador. Con `act`, el dibujo y sus efectos
+     * son un solo paso, y acá importa lo que entra en el medio.
+     */
+    const slowDown = () => {
+      vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false);
+      let now = performance.now();
+      vi.spyOn(performance, 'now').mockImplementation(() => {
+        now += 10;
+        return now;
+      });
+    };
+    const leaveAndTouch = async (button: HTMLElement) => {
+      price('Desde').blur();
+      await Promise.resolve();
+      button.click();
+    };
+
+    it('EXP-A9: el reloj se cumple apenas se dibuja la otra moneda', async () => {
+      const { address } = openApp('/filtros?min=100000');
+      const change = await screen.findByRole('button', { name: 'Ver en dólares' });
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      price('Desde').focus();
+      slowDown();
+      await leaveAndTouch(change);
+      await until(() => pressed('Moneda').includes('Dólares'));
+      vi.advanceTimersByTime(300);
+      expect(address()).toBe('/filtros?currency=USD');
+      expect(price('Desde').value).toBe('');
+    });
+
+    it('EXP-A9: el reloj se cumple antes de que se dibuje', async () => {
+      const { address } = openApp('/filtros?min=100000');
+      const change = await screen.findByRole('button', { name: 'Ver en dólares' });
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      price('Desde').focus();
+      fireEvent.change(price('Desde'), { target: { value: '200000' } });
+      slowDown();
+      await leaveAndTouch(change);
+      await nextTurn();
+      expect(pressed('Moneda')).toEqual(['Pesos']);
+      vi.advanceTimersByTime(300);
+      expect(address()).toBe('/filtros?currency=USD');
+      await until(() => pressed('Moneda').includes('Dólares'));
+      expect(price('Desde').value).toBe('');
+    });
+
+    it('EXP-A13: «Limpiar» también saca el precio recién escrito', async () => {
+      const { address } = openApp('/filtros?condition=used');
+      await apply('Ver 1 publicación');
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      price('Desde').focus();
+      fireEvent.change(price('Desde'), { target: { value: '200000' } });
+      slowDown();
+      await leaveAndTouch(screen.getByRole('button', { name: 'Limpiar' }));
+      await until(() => pressed('Estado').length === 0);
+      vi.advanceTimersByTime(300);
+      expect(address()).toBe('/filtros');
+      expect(price('Desde').value).toBe('');
+    });
   });
 
   it('elegir la moneda no borra el rango', async () => {
