@@ -78,7 +78,9 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 **Recomendación:** dominio propio y Resend.
 **Listo cuando:** el dominio está comprado y verificado en el proveedor, con SPF, DKIM y DMARC.
 
-### `[ ] SPK-1` · Conexión, permisos e IP real · P0
+### `[~] SPK-1` · Conexión, permisos e IP real · P0
+*2026-12-30: casi todo contestado en [ADR-003](adr/003-rol-propio-y-rls.md) y [ADR-011](adr/011-base-y-api-en-virginia.md). 👤 Faltan el ingreso del rol por el pooler y `Sb-Forwarded-For`: con `.env` cargado, `node --env-file=.env packages/api/spikes/spk-1.ts`. Al cerrar se borra `packages/api/spikes/`.*
+
 **Objetivo:** comprobar cuatro supuestos antes de construir encima. Código descartable.
 **Depende de:** `DEC-3`. **Referencia:** [ADR-003](adr/003-rol-propio-y-rls.md), [`SEGURIDAD.md`](SEGURIDAD.md) §8.
 **Preguntas**
@@ -136,7 +138,7 @@ API Node propia, link de un uso con cuenta, preguntas fuera de la v1. *Cerrada e
 
 ### `[ ] INF-6` · Contenedor y primer despliegue · P0
 **Depende de:** `INF-2`, `INF-4`, `INF-5`, `UI-1`. 👤 carga las variables en Railway.
-**Pasos:** imagen en etapas, sin root y con base fijada por digest · la API sirve la SPA · control de salud · servicio en US East, junto a la base ([ADR-011](adr/011-base-y-api-en-virginia.md)).
+**Pasos:** imagen en etapas, sin root y con base fijada por digest · la API sirve la SPA · control de salud · región US East fijada a mano, junto a la base: sola, Railway elige San Francisco ([ADR-011](adr/011-base-y-api-en-virginia.md)) · `CLIENT_IP_HEADER=x-real-ip`.
 **Cuidado:** Node ejecuta el TypeScript de la API sin compilar, pero no el que está dentro de `node_modules`. La imagen copia `packages/` con sus enlaces; `pnpm deploy` no sirve acá.
 **Listo cuando:** la dirección pública responde, con las cabeceras de §7 verificadas desde afuera.
 

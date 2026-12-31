@@ -12,4 +12,39 @@
 
 **Consecuencias.** Las consultas se escriben a mano y se prueban contra Postgres real. El valor tiene que ser local a la transacción: con el pooler, uno de sesión pasaría a otro usuario.
 
-**Falta confirmar en `SPK-1`:** que un rol propio entra por el pooler y que las funciones con permisos elevados ven las filas. Si el pooler no acepta el rol, el plan B es la conexión de sesión en el puerto 5432.
+## Lo que se comprobó en `SPK-1`
+
+**Aislamiento y permisos** (2026-12-30, `archery-dev`, Postgres 17). Con una tabla de dos filas, una por usuario, RLS forzada y un rol sin permisos especiales. Las tres transacciones corrieron en la misma conexión:
+
+| Transacción | `app.user_id` | Filas que ve el rol | Filas que ve la función elevada |
+|---|---|---|---|
+| 1. Declara el usuario A con `true` | A | 1 | 2 |
+| 2. La siguiente, sin declarar nada | vacío | 0 | 2 |
+| 3. Después de una que declaró A con `false` | **A** | **1** | 2 |
+
+- El valor local muere con su transacción. El de sesión pasa a la siguiente, como se temía.
+- La función `security definer` ve las filas aunque RLS esté forzada porque su dueño es `postgres`, que en Supabase tiene `BYPASSRLS`. Con otro dueño dejaría de verlas.
+
+**Certificado del pooler** (puerto 6543, sin iniciar sesión):
+
+```
+raíz de Supabase                 entra
+raíces públicas                  no entra: SELF_SIGNED_CERT_IN_CHAIN
+otra autoridad                   no entra: SELF_SIGNED_CERT_IN_CHAIN
+raíz de Supabase, otro nombre    no entra: ERR_TLS_CERT_ALTNAME_INVALID
+```
+
+La raíz de Supabase vence el 26 de abril de 2031.
+
+**IP real detrás de Railway** (una función mínima, ya borrada). Se mandaron siete cabeceras con la IP inventada `203.0.113.7`:
+
+| Cabecera | Lo que recibió la función |
+|---|---|
+| `X-Real-IP` | **La IP real** |
+| `X-Forwarded-For` | La IP real y la del proxy. La inventada se descarta |
+| `X-Envoy-External-Address`, `X-Client-IP`, `CF-Connecting-IP`, `True-Client-IP`, `Forwarded` | La inventada, sin tocar |
+
+- `X-Real-IP` resistió también repetida, con una lista, vacía y pidiendo al proxy que la borre. En 20 pedidos con 20 IP inventadas llegó siempre la real, que coincide con la que ve un tercero.
+- `X_Real_IP`, con guion bajo, pasa sin tocar. Un servidor que junte guion y guion bajo confundiría las dos; Node no lo hace.
+
+**Falta confirmar**, porque hacen falta claves que carga el autor: que Supabase Auth cuenta por la IP de `Sb-Forwarded-For`, y que un rol propio inicia sesión por el pooler. Supabase lo documenta, con el usuario `[ROL].[PROYECTO]` ([documentación](https://supabase.com/docs/guides/database/connecting-to-postgres)). Si no lo aceptara, el plan B es la conexión de sesión en el puerto 5432.
